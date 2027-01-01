@@ -53,7 +53,8 @@
     .card { background: var(--panel); border: 1px solid var(--border); border-radius: 18px; padding: 16px; margin-bottom: 16px; }
     .card h2 { margin: 0 0 12px; font-size: 16px; color: var(--accent); }
     .row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
-    input, select { background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px; font-size: 14px; }
+    input, select, textarea { background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px; font-size: 14px; }
+    textarea { width: 100%; min-height: 68px; resize: vertical; }
 
     .tables-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 12px; }
     .mesa-card {
@@ -82,9 +83,18 @@
     th, td { padding: 8px 6px; border-bottom: 1px solid var(--border); text-align: left; }
     .total-box { font-size: 20px; font-weight: 800; color: var(--accent); margin: 12px 0; display: flex; justify-content: space-between; }
 
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .stat-card { background: var(--panel-2); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
+    .stat-label { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    .stat-val { font-size: 20px; font-weight: 800; color: var(--accent); }
+
+    .obs-box { background: var(--bg); border: 1px dashed var(--accent); border-radius: 10px; padding: 10px; margin: 10px 0; }
+    .obs-box label { display: block; font-size: 12px; font-weight: 700; color: var(--accent); margin-bottom: 6px; }
+
     .kds-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
     .comanda { background: var(--panel-2); border: 1px solid var(--border); border-left: 5px solid var(--warn); border-radius: 14px; padding: 14px; }
     .comanda.pronto { border-left-color: var(--ok); opacity: 0.78; }
+    .kds-obs { background: rgba(212,163,89,0.14); border-left: 3px solid var(--accent); padding: 6px 8px; border-radius: 6px; font-size: 12px; margin-bottom: 10px; color: var(--text); }
     .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; background: var(--bg); }
 
     #print-area { display: none; }
@@ -124,8 +134,9 @@
         <button class="tab-btn" data-tab="pdv">Comanda</button>
         <button class="tab-btn" data-tab="cozinha">Cozinha</button>
         <button class="tab-btn" data-tab="bar">Bar</button>
-        <button class="tab-btn" data-tab="cardapio">Cardápio & Sync</button>
-        <button class="tab-btn" data-tab="caixa">Fechamento</button>
+        <button class="tab-btn" data-tab="cardapio">Cardápio</button>
+        <button class="tab-btn" data-tab="balanco">Balanço</button>
+        <button class="tab-btn" data-tab="sync">Sync</button>
       </div>
       <div class="user-bar">
         <span><span id="sync-dot" class="sync-dot"></span><span id="sync-label">Local</span></span>
@@ -137,7 +148,16 @@
     <main>
       <div id="view-mesas" class="view active">
         <div class="card">
-          <h2>Grade de Mesas & Comandas</h2>
+          <h2>Gerenciar Mesas</h2>
+          <div class="row">
+            <input id="nova-mesa-nome" placeholder="Nova mesa / comanda (ex: Deck 1)" style="flex:2" />
+            <button class="btn ok" id="add-mesa-btn">+ Adicionar Mesa</button>
+            <input id="renomear-mesa-nome" placeholder="Renomear mesa selecionada" style="flex:2" />
+            <button class="btn secondary" id="rename-mesa-btn">Renomear</button>
+            <input id="qtd-mesas-input" type="number" min="1" max="60" placeholder="Qtd" style="width:82px" />
+            <button class="btn secondary" id="set-qtd-mesas-btn">Definir Qtd</button>
+            <button class="btn danger" id="del-mesa-btn">Excluir Selecionada</button>
+          </div>
           <div id="tables-grid" class="tables-grid"></div>
         </div>
       </div>
@@ -157,7 +177,7 @@
           <div class="card">
             <h2 id="mesa-ativa-titulo">Mesa 1</h2>
             <div class="row">
-              <input id="cliente-input" placeholder="Nome do cliente / obs." style="flex:1" />
+              <input id="cliente-input" placeholder="Nome do cliente" style="flex:1" />
               <select id="pagamento-select">
                 <option value="Pix">Pix</option>
                 <option value="Dinheiro">Dinheiro</option>
@@ -168,7 +188,13 @@
               <thead><tr><th>Item</th><th>Qtd</th><th>Subtotal</th><th></th></tr></thead>
               <tbody id="cart-body"></tbody>
             </table>
-            <div class="total-box"><span>Total da Mesa</span><span id="cart-total">R$ 0,00</span></div>
+
+            <div class="obs-box">
+              <label for="pedido-obs-input">Obs: (vai para Cozinha / Bar e Impressão)</label>
+              <textarea id="pedido-obs-input" placeholder="Ex: sem cebola, carne ao ponto, gelo e limão, pastel 2 carne e 1 frango..."></textarea>
+            </div>
+
+            <div class="total-box"><span>Total da Mesa</span><span id="cart-total">R\$ 0,00</span></div>
             <div class="row">
               <button class="btn ok" style="flex:1" id="enviar-pedido-btn">Enviar p/ Setores</button>
               <button class="btn secondary" id="print-cart-btn">Imprimir</button>
@@ -185,14 +211,6 @@
       <div id="view-bar" class="view"><div class="card"><h2>Pedidos do Bar</h2><div id="kds-bar" class="kds-grid"></div></div></div>
 
       <div id="view-cardapio" class="view">
-        <div class="card">
-          <h2>Sincronização (Google Planilhas)</h2>
-          <div class="row">
-            <input id="api-url-input" placeholder="https://script.google.com/macros/s/.../exec" style="flex:1" />
-            <button class="btn ok" id="save-api-btn">Conectar</button>
-          </div>
-        </div>
-
         <div class="card">
           <h2 id="menu-form-title">Adicionar / Editar Item do Cardápio</h2>
           <div class="row">
@@ -211,14 +229,32 @@
         </div>
       </div>
 
-      <div id="view-caixa" class="view">
+      <div id="view-balanco" class="view">
         <div class="card">
-          <h2>Fechamento do Dia</h2>
-          <div class="total-box"><span>Total</span><span id="day-total">R$ 0,00</span></div>
+          <h2>Balanço Financeiro</h2>
+          <div class="stats-grid">
+            <div class="stat-card"><div class="stat-label">Faturamento Total</div><div class="stat-val" id="bal-total">R\$ 0,00</div></div>
+            <div class="stat-card"><div class="stat-label">Qtd. de Vendas</div><div class="stat-val" id="bal-qtd">0</div></div>
+            <div class="stat-card"><div class="stat-label">Ticket Médio</div><div class="stat-val" id="bal-ticket">R\$ 0,00</div></div>
+            <div class="stat-card"><div class="stat-label">Pix</div><div class="stat-val" id="bal-pix">R\$ 0,00</div></div>
+            <div class="stat-card"><div class="stat-label">Dinheiro</div><div class="stat-val" id="bal-dinheiro">R\$ 0,00</div></div>
+            <div class="stat-card"><div class="stat-label">Cartão</div><div class="stat-val" id="bal-cartao">R\$ 0,00</div></div>
+          </div>
+          <h2>Histórico de Vendas</h2>
           <table>
-            <thead><tr><th>Hora</th><th>Mesa/Cliente</th><th>Pagamento</th><th>Total</th></tr></thead>
+            <thead><tr><th>Data</th><th>Hora</th><th>Mesa/Cliente</th><th>Pagamento</th><th>Total</th></tr></thead>
             <tbody id="sales-body"></tbody>
           </table>
+        </div>
+      </div>
+
+      <div id="view-sync" class="view">
+        <div class="card">
+          <h2>Sincronização (Google Planilhas)</h2>
+          <div class="row">
+            <input id="api-url-input" placeholder="https://script.google.com/macros/s/.../exec" style="flex:1" />
+            <button class="btn ok" id="save-api-btn">Conectar</button>
+          </div>
         </div>
       </div>
     </main>
@@ -230,7 +266,7 @@
     const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbxHS7UdhYO25CQJqcndBaeZkp4JT3dzy3T0u6dJE2bawMp2JytNMdp-lbWG48te6ve3/exec';
     let API_URL = localStorage.getItem('cedros360_api_url') || DEFAULT_API_URL;
     const ROLES = { '3600': 'Admin', '1111': 'Garçom', '2222': 'Cozinha', '3333': 'Bar' };
-    const STORAGE = { menu: 'cedros360_menu_v3', tables: 'cedros360_tables_v3', orders: 'cedros360_orders_v3', sales: 'cedros360_sales_v3' };
+    const STORAGE = { menu: 'cedros360_menu_v6', tables: 'cedros360_tables_v6', orders: 'cedros360_orders_v6', sales: 'cedros360_sales_v6' };
 
     const DEFAULT_MENU = [
       { id: 1, nome: 'Filé duplo na grelha', obs: 'Fritas, salada, farofa', preco: 68, dest: 'cozinha' },
@@ -244,15 +280,15 @@
       { id: 9, nome: 'Caldo de cana', obs: 'Copo', preco: 9, dest: 'bar' }
     ];
 
-    function makeDefaultTables() {
-      const list = Array.from({ length: 12 }, (_, i) => ({ id: `Mesa ${i + 1}`, cliente: '', itens: [] }));
-      list.push({ id: 'Balcão', cliente: '', itens: [] });
+    function makeDefaultTables(qtd = 12) {
+      const list = Array.from({ length: qtd }, (_, i) => ({ id: `Mesa ${i + 1}`, cliente: '', obs: '', itens: [] }));
+      list.push({ id: 'Balcão', cliente: '', obs: '', itens: [] });
       return list;
     }
 
     let pinBuffer = '', currentRole = null, filtroSetor = 'todos', mesaAtualId = 'Mesa 1', syncTimer = null;
     let menu = JSON.parse(localStorage.getItem(STORAGE.menu) || 'null') || DEFAULT_MENU;
-    let tables = JSON.parse(localStorage.getItem(STORAGE.tables) || 'null') || makeDefaultTables();
+    let tables = JSON.parse(localStorage.getItem(STORAGE.tables) || 'null') || makeDefaultTables(12);
     let orders = JSON.parse(localStorage.getItem(STORAGE.orders) || '[]');
     let sales = JSON.parse(localStorage.getItem(STORAGE.sales) || '[]');
 
@@ -307,240 +343,4 @@
       document.getElementById('api-url-input').value = API_URL;
       document.getElementById('login-screen').style.display = 'none';
       document.getElementById('app-screen').style.display = 'flex';
-      trocarAba(role === 'Cozinha' ? 'cozinha' : role === 'Bar' ? 'bar' : 'mesas');
-      renderTudo(); pullFromCloud();
-      if (syncTimer) clearInterval(syncTimer);
-      syncTimer = setInterval(pullFromCloud, 6000);
-    });
-    document.getElementById('logout-btn').addEventListener('click', () => {
-      if (syncTimer) clearInterval(syncTimer);
-      document.getElementById('app-screen').style.display = 'none';
-      document.getElementById('login-screen').style.display = 'flex';
-    });
-
-    function trocarAba(tab) {
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
-      document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === `view-${tab}`));
-    }
-    document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => trocarAba(b.dataset.tab)));
-
-    document.getElementById('save-api-btn').addEventListener('click', () => {
-      API_URL = document.getElementById('api-url-input').value.trim();
-      localStorage.setItem('cedros360_api_url', API_URL);
-      pullFromCloud();
-      alert(API_URL ? 'URL salvo!' : 'Modo local ativado.');
-    });
-
-    function getMesaAtual() { return tables.find(t => t.id === mesaAtualId) || tables[0]; }
-    window.abrirMesa = id => { mesaAtualId = id; renderMesaAtual(); renderMesas(); trocarAba('pdv'); };
-
-    function renderMesas() {
-      document.getElementById('tables-grid').innerHTML = tables.map(t => {
-        const total = (t.itens || []).reduce((a, c) => a + c.preco * c.qtd, 0);
-        const aberta = total > 0 || (t.cliente && t.cliente.trim() !== '');
-        return `
-          <button class="mesa-card ${aberta ? 'aberta' : ''} ${t.id === mesaAtualId ? 'selecionada' : ''}" onclick="abrirMesa('${t.id}')">
-            <div class="mesa-top"><span>${t.id}</span><span class="mesa-status">${aberta ? 'Aberta' : 'Livre'}</span></div>
-            <div class="mesa-total">${brl(total)}</div>
-            <div class="mesa-sub">${t.cliente ? t.cliente : `${(t.itens || []).reduce((a,c)=>a+c.qtd,0)} itens`}</div>
-          </button>`;
-      }).join('');
-    }
-
-    document.querySelectorAll('.filtro-btn').forEach(btn => btn.addEventListener('click', () => { filtroSetor = btn.dataset.f; renderProdutos(); }));
-    function renderProdutos() {
-      const items = filtroSetor === 'todos' ? menu : menu.filter(m => m.dest === filtroSetor);
-      document.getElementById('products-list').innerHTML = items.map(i => `
-        <button class="prod" onclick="addMesaItem(${i.id})">
-          <div class="dest">${i.dest}</div>
-          <div class="nome">${i.nome}</div>
-          ${i.obs ? `<div class="obs">${i.obs}</div>` : ''}
-          <div class="preco">${brl(i.preco)}</div>
-        </button>`).join('');
-    }
-
-    window.addMesaItem = id => {
-      const p = menu.find(m => m.id === id);
-      const m = getMesaAtual();
-      if (!p || !m) return;
-      const found = m.itens.find(c => c.id === id);
-      if (found) found.qtd++; else m.itens.push({ ...p, qtd: 1 });
-      saveLocal(); pushToCloud({ action: 'save_tables', tables }); renderMesaAtual(); renderMesas();
-    };
-    window.chgMesaQtd = (id, d) => {
-      const m = getMesaAtual();
-      const idx = m.itens.findIndex(c => c.id === id);
-      if (idx === -1) return;
-      m.itens[idx].qtd += d;
-      if (m.itens[idx].qtd <= 0) m.itens.splice(idx, 1);
-      saveLocal(); pushToCloud({ action: 'save_tables', tables }); renderMesaAtual(); renderMesas();
-    };
-
-    document.getElementById('cliente-input').addEventListener('change', e => {
-      const m = getMesaAtual(); m.cliente = e.target.value.trim();
-      saveLocal(); pushToCloud({ action: 'save_tables', tables }); renderMesas();
-    });
-
-    function renderMesaAtual() {
-      const m = getMesaAtual();
-      document.getElementById('mesa-ativa-titulo').textContent = m.id;
-      document.getElementById('cliente-input').value = m.cliente || '';
-      let total = 0;
-      document.getElementById('cart-body').innerHTML = (m.itens || []).map(c => {
-        const sub = c.preco * c.qtd; total += sub;
-        return `<tr><td>${c.nome}</td><td><button class="btn secondary" onclick="chgMesaQtd(${c.id},-1)">-</button> <strong>${c.qtd}</strong> <button class="btn secondary" onclick="chgMesaQtd(${c.id},1)">+</button></td><td>${brl(sub)}</td><td><button class="btn danger" onclick="chgMesaQtd(${c.id},-999)">x</button></td></tr>`;
-      }).join('');
-      document.getElementById('cart-total').textContent = brl(total);
-    }
-
-    document.getElementById('limpar-mesa-btn').addEventListener('click', () => {
-      const m = getMesaAtual(); m.itens = []; m.cliente = '';
-      saveLocal(); pushToCloud({ action: 'save_tables', tables }); renderMesaAtual(); renderMesas();
-    });
-
-    function imprimirComanda({ titulo, mesa, hora, itens, pagamento, total }) {
-      const area = document.getElementById('print-area');
-      area.innerHTML = `
-        <h3>CEDROS 360°</h3>
-        <div style="text-align:center;font-size:11px">${titulo}</div><hr/>
-        <div class="line"><span>Mesa:</span><strong>${mesa}</strong></div>
-        <div class="line"><span>Hora:</span><span>${hora}</span></div>
-        ${pagamento ? `<div class="line"><span>Pagamento:</span><span>${pagamento}</span></div>` : ''}<hr/>
-        ${itens.map(i => `<div class="line"><span>${i.qtd}x ${i.nome}</span><span>${i.preco ? brl(i.preco * i.qtd) : ''}</span></div>`).join('')}
-        ${total != null ? `<hr/><div class="line"><strong>TOTAL</strong><strong>${brl(total)}</strong></div>` : ''}<hr/>
-      `;
-      window.print();
-    }
-
-    document.getElementById('print-cart-btn').addEventListener('click', () => {
-      const m = getMesaAtual();
-      if (!m.itens.length) return alert('Mesa sem itens.');
-      imprimirComanda({
-        titulo: 'PRÉ-CONTA', mesa: `${m.id} ${m.cliente ? '- ' + m.cliente : ''}`,
-        hora: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
-        itens: m.itens, pagamento: document.getElementById('pagamento-select').value,
-        total: m.itens.reduce((a, c) => a + c.preco * c.qtd, 0)
-      });
-    });
-
-    document.getElementById('enviar-pedido-btn').addEventListener('click', () => {
-      const m = getMesaAtual();
-      if (!m.itens.length) return alert('Adicione itens na mesa.');
-      const hora = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-      const label = `${m.id}${m.cliente ? ' (' + m.cliente + ')' : ''}`;
-      const newOrders = [];
-      const coz = m.itens.filter(c => c.dest === 'cozinha');
-      const bar = m.itens.filter(c => c.dest === 'bar');
-      if (coz.length) newOrders.push({ id: Date.now() + '-c', dest: 'cozinha', mesa: label, hora, itens: coz, pronto: false });
-      if (bar.length) newOrders.push({ id: Date.now() + '-b', dest: 'bar', mesa: label, hora, itens: bar, pronto: false });
-      orders.push(...newOrders);
-      saveLocal(); pushToCloud({ action: 'new_order', orders: newOrders, tables }); renderKDS();
-      alert('Enviado para Cozinha/Bar! Mesa continua aberta.');
-    });
-
-    document.getElementById('fechar-mesa-btn').addEventListener('click', () => {
-      const m = getMesaAtual();
-      if (!m.itens.length) return alert('Mesa já está livre.');
-      const total = m.itens.reduce((a, c) => a + c.preco * c.qtd, 0);
-      const pagamento = document.getElementById('pagamento-select').value;
-      const hora = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-      const data = new Date().toLocaleDateString('pt-BR');
-      const label = `${m.id}${m.cliente ? ' (' + m.cliente + ')' : ''}`;
-      const sale = { id: String(Date.now()), data, hora, mesa: label, pagamento, total };
-      sales.push(sale);
-      imprimirComanda({ titulo: 'FECHAMENTO', mesa: label, hora, itens: m.itens, pagamento, total });
-      m.itens = []; m.cliente = '';
-      saveLocal(); pushToCloud({ action: 'close_table', sale, tables });
-      renderTudo(); trocarAba('mesas');
-    });
-
-    window.marcarPronto = id => {
-      const o = orders.find(x => x.id === id); if (!o) return;
-      o.pronto = !o.pronto; saveLocal(); pushToCloud({ action: 'toggle_pronto', id: o.id, pronto: o.pronto }); renderKDS();
-    };
-    window.imprimirOrdem = id => {
-      const o = orders.find(x => x.id === id); if (!o) return;
-      imprimirComanda({ titulo: `SETOR: ${o.dest.toUpperCase()}`, mesa: o.mesa, hora: o.hora, itens: o.itens });
-    };
-    function renderKDS() {
-      ['cozinha', 'bar'].forEach(setor => {
-        const list = orders.filter(o => o.dest === setor);
-        document.getElementById(`kds-${setor}`).innerHTML = list.length ? list.map(o => `
-          <div class="comanda ${o.pronto ? 'pronto' : ''}">
-            <div style="display:flex;justify-content:space-between;margin-bottom:8px"><strong>${o.mesa}</strong><span class="badge">${o.hora}</span></div>
-            <ul style="margin:0 0 10px;padding-left:18px;font-size:13px">${o.itens.map(i => `<li>${i.qtd}x ${i.nome}</li>`).join('')}</ul>
-            <div class="row" style="margin:0">
-              <button class="btn ${o.pronto ? 'secondary' : 'ok'}" style="flex:1" onclick="marcarPronto('${o.id}')">${o.pronto ? 'Pronto' : 'Concluir'}</button>
-              <button class="btn secondary" onclick="imprimirOrdem('${o.id}')">Imprimir</button>
-            </div>
-          </div>`).join('') : '<p style="color:var(--muted)">Sem pedidos.</p>';
-      });
-    }
-
-    function resetMenuForm() {
-      document.getElementById('edit-id').value = '';
-      document.getElementById('new-nome').value = '';
-      document.getElementById('new-obs').value = '';
-      document.getElementById('new-preco').value = '';
-      document.getElementById('menu-form-title').textContent = 'Adicionar / Editar Item do Cardápio';
-      document.getElementById('cancel-edit-btn').style.display = 'none';
-    }
-    window.editProd = id => {
-      const m = menu.find(x => x.id === id); if (!m) return;
-      document.getElementById('edit-id').value = m.id;
-      document.getElementById('new-nome').value = m.nome;
-      document.getElementById('new-obs').value = m.obs || '';
-      document.getElementById('new-preco').value = m.preco;
-      document.getElementById('new-dest').value = m.dest;
-      document.getElementById('menu-form-title').textContent = `Editando: ${m.nome}`;
-      document.getElementById('cancel-edit-btn').style.display = 'inline-block';
-    };
-    document.getElementById('cancel-edit-btn').addEventListener('click', resetMenuForm);
-
-    document.getElementById('save-prod-btn').addEventListener('click', () => {
-      const editId = Number(document.getElementById('edit-id').value || 0);
-      const nome = document.getElementById('new-nome').value.trim();
-      const obs = document.getElementById('new-obs').value.trim();
-      const preco = parseFloat(document.getElementById('new-preco').value);
-      const dest = document.getElementById('new-dest').value;
-      if (!nome || isNaN(preco) || preco <= 0) return alert('Preencha nome e preço válidos.');
-
-      if (editId) {
-        const idx = menu.findIndex(m => m.id === editId);
-        if (idx !== -1) {
-          menu[idx] = { id: editId, nome, obs, preco, dest };
-          saveLocal(); pushToCloud({ action: 'edit_menu', item: menu[idx] });
-        }
-      } else {
-        const item = { id: Date.now(), nome, obs, preco, dest };
-        menu.push(item);
-        saveLocal(); pushToCloud({ action: 'add_menu', item });
-      }
-      resetMenuForm(); renderTudo();
-    });
-
-    window.delProd = id => {
-      menu = menu.filter(m => m.id !== id);
-      saveLocal(); pushToCloud({ action: 'del_menu', id }); renderTudo();
-    };
-
-    function renderMenuTable() {
-      document.getElementById('menu-table-body').innerHTML = menu.map(m => `
-        <tr>
-          <td>${m.nome}</td><td>${m.obs || '-'}</td><td>${m.dest}</td><td>${brl(m.preco)}</td>
-          <td>
-            <button class="btn secondary" onclick="editProd(${m.id})">Editar</button>
-            <button class="btn danger" onclick="delProd(${m.id})">Excluir</button>
-          </td>
-        </tr>`).join('');
-    }
-    function renderSales() {
-      document.getElementById('day-total').textContent = brl(sales.reduce((a, s) => a + Number(s.total || 0), 0));
-      document.getElementById('sales-body').innerHTML = sales.slice().reverse().map(s =>
-        `<tr><td>${s.hora}</td><td>${s.mesa}</td><td>${s.pagamento}</td><td>${brl(s.total)}</td></tr>`
-      ).join('');
-    }
-    function renderTudo() { renderMesas(); renderMesaAtual(); renderProdutos(); renderKDS(); renderMenuTable(); renderSales(); }
-  </script>
-</body>
-</html>
+      trocarAba(role === 'Cozinha' ? 'cozinha'
