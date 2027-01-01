@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
   <title>Cedros 360° — PDV Mesas, Lanchonete & Bar</title>
   <style>
     :root {
@@ -75,4 +76,110 @@
     .prod { background: var(--panel-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; cursor: pointer; text-align: left; color: var(--text); }
     .prod:hover { border-color: var(--accent); }
     .prod .dest { font-size: 10px; text-transform: uppercase; color: var(--muted); }
-    .prod .nome { font-weight: 700; margin: 4px 0; font-size: 14px
+    .prod .nome { font-weight: 700; margin: 4px 0; font-size: 14px; }
+    .prod .obs { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+    .prod .preco { color: var(--accent); font-weight: 800; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 8px 6px; border-bottom: 1px solid var(--border); text-align: left; }
+    .total-box { font-size: 20px; font-weight: 800; color: var(--accent); margin: 12px 0; display: flex; justify-content: space-between; }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .stat-card { background: var(--panel-2); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
+    .stat-label { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    .stat-val { font-size: 20px; font-weight: 800; color: var(--accent); }
+
+    .obs-box { background: var(--bg); border: 1px dashed var(--accent); border-radius: 10px; padding: 10px; margin: 10px 0; }
+    .obs-box label { display: block; font-size: 12px; font-weight: 700; color: var(--accent); margin-bottom: 6px; }
+
+    .kds-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+    .comanda { background: var(--panel-2); border: 1px solid var(--border); border-left: 5px solid var(--warn); border-radius: 14px; padding: 14px; }
+    .comanda.pronto { border-left-color: var(--ok); opacity: 0.78; }
+    .kds-obs { background: rgba(212,163,89,0.14); border-left: 3px solid var(--accent); padding: 6px 8px; border-radius: 6px; font-size: 12px; margin-bottom: 10px; color: var(--text); }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; background: var(--bg); }
+
+    #print-area { display: none; }
+    @media print {
+      @page { margin: 2mm; }
+      body { background: #fff !important; color: #000 !important; }
+      #login-screen, #app-screen { display: none !important; }
+      #print-area { display: block !important; width: 72mm; margin: 0 auto; font-family: 'Courier New', monospace; font-size: 12px; color: #000; }
+      #print-area h3 { text-align: center; margin: 0 0 4px; font-size: 15px; }
+      #print-area hr { border: 0; border-top: 1px dashed #000; margin: 6px 0; }
+      #print-area .line { display: flex; justify-content: space-between; margin: 3px 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <section id="login-screen">
+    <div class="login-card">
+      <h1>CEDROS 360°</h1>
+      <p>Mesas • Lanchonete & Bar</p>
+      <div id="pin-display" class="pin-display"></div>
+      <div class="keypad" id="keypad">
+        <button type="button" class="key" data-k="1">1</button><button type="button" class="key" data-k="2">2</button><button type="button" class="key" data-k="3">3</button>
+        <button type="button" class="key" data-k="4">4</button><button type="button" class="key" data-k="5">5</button><button type="button" class="key" data-k="6">6</button>
+        <button type="button" class="key" data-k="7">7</button><button type="button" class="key" data-k="8">8</button><button type="button" class="key" data-k="9">9</button>
+        <button type="button" class="key clear" id="pin-clear">Limpar</button><button type="button" class="key" data-k="0">0</button><button type="button" class="key ok" id="pin-ok">Entrar</button>
+      </div>
+      <div id="login-err" class="login-err"></div>
+    </div>
+  </section>
+
+  <section id="app-screen">
+    <header>
+      <div class="brand">CEDROS 360° • PDV</div>
+      <div class="tabs">
+        <button type="button" class="tab-btn active" data-tab="mesas">Mesas</button>
+        <button type="button" class="tab-btn" data-tab="pdv">Comanda</button>
+        <button type="button" class="tab-btn" data-tab="cozinha">Cozinha</button>
+        <button type="button" class="tab-btn" data-tab="bar">Bar</button>
+        <button type="button" class="tab-btn" data-tab="cardapio">Cardápio</button>
+        <button type="button" class="tab-btn" data-tab="balanco">Balanço</button>
+        <button type="button" class="tab-btn" data-tab="sync">Sync</button>
+      </div>
+      <div class="user-bar">
+        <span><span id="sync-dot" class="sync-dot"></span><span id="sync-label">Local</span></span>
+        <span id="user-label"></span>
+        <button type="button" class="btn secondary" id="logout-btn">Sair</button>
+      </div>
+    </header>
+
+    <main>
+      <div id="view-mesas" class="view active">
+        <div class="card">
+          <h2>Gerenciar Mesas</h2>
+          <div class="row">
+            <input id="nova-mesa-nome" placeholder="Nova mesa / comanda (ex: Deck 1)" style="flex:2" />
+            <button type="button" class="btn ok" id="add-mesa-btn">+ Adicionar Mesa</button>
+            <input id="renomear-mesa-nome" placeholder="Renomear mesa selecionada" style="flex:2" />
+            <button type="button" class="btn secondary" id="rename-mesa-btn">Renomear</button>
+            <input id="qtd-mesas-input" type="number" min="1" max="60" placeholder="Qtd" style="width:82px" />
+            <button type="button" class="btn secondary" id="set-qtd-mesas-btn">Definir Qtd</button>
+            <button type="button" class="btn danger" id="del-mesa-btn">Excluir Selecionada</button>
+          </div>
+          <div id="tables-grid" class="tables-grid"></div>
+        </div>
+      </div>
+
+      <div id="view-pdv" class="view">
+        <div class="pdv-grid">
+          <div class="card">
+            <h2>Itens do Cardápio</h2>
+            <div class="row">
+              <button type="button" class="btn secondary filtro-btn" data-f="todos">Todos</button>
+              <button type="button" class="btn secondary filtro-btn" data-f="cozinha">Cozinha</button>
+              <button type="button" class="btn secondary filtro-btn" data-f="bar">Bar</button>
+            </div>
+            <div id="products-list" class="products"></div>
+          </div>
+
+          <div class="card">
+            <h2 id="mesa-ativa-titulo">Mesa 1</h2>
+            <div class="row">
+              <input id="cliente-input" placeholder="Nome do cliente" style="flex:1" />
+              <select id="pagamento-select">
+                <option value="Pix">Pix</option>
+                <option value="Dinheiro">Dinheiro</option>
+                <option value="
