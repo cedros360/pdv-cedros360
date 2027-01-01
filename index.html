@@ -1,519 +1,182 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cedros 360° — PDV Lanchonete & Bar</title>
-  <style>
-    :root {
-      --bg: #081c15; --panel: #0f3d2e; --panel-2: #144d3b;
-      --accent: #d4a359; --text: #f3f7f5; --muted: #b7cbc2;
-      --danger: #e05252; --ok: #2ea873; --warn: #e5a93c;
-      --border: rgba(255,255,255,0.12);
-    }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); min-height: 100vh; }
+const SHEET_MENU = 'Cardapio';
+const SHEET_TABLES = 'Mesas';
+const SHEET_ORDERS = 'Pedidos';
+const SHEET_SALES = 'Vendas';
 
-    #login-screen {
-      min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px;
-      background: radial-gradient(circle at top, #1b7a5d44, var(--bg) 65%);
-    }
-    .login-card {
-      width: 100%; max-width: 360px; background: var(--panel); border: 1px solid var(--border);
-      border-radius: 20px; padding: 28px; box-shadow: 0 20px 50px rgba(0,0,0,0.45); text-align: center;
-    }
-    .login-card h1 { margin: 0 0 4px; font-size: 24px; color: var(--accent); }
-    .login-card p { margin: 0 0 20px; color: var(--muted); font-size: 13px; }
-    .pin-display {
-      letter-spacing: 12px; font-size: 28px; background: var(--bg); border: 1px solid var(--border);
-      border-radius: 12px; padding: 12px; margin-bottom: 14px; min-height: 56px;
-    }
-    .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-    .key {
-      padding: 16px; font-size: 20px; font-weight: 700; border-radius: 12px;
-      border: 1px solid var(--border); background: var(--panel-2); color: var(--text); cursor: pointer;
-    }
-    .key:active { transform: scale(0.96); background: var(--accent); color: var(--bg); }
-    .key.clear { background: #3b1d1d; font-size: 14px; }
-    .key.ok { background: var(--accent); color: var(--bg); font-size: 15px; }
-    .login-err { color: #ff8b8b; font-size: 13px; min-height: 20px; margin-top: 10px; }
+const DEFAULT_MENU_ROWS = [
+  [1, 'Filé duplo na grelha', 'Fritas, salada, farofa', 68, 'cozinha'],
+  [2, 'Alcatra 500g', 'Porção', 59, 'cozinha'],
+  [3, 'Isca de peixe', 'Porção', 58, 'cozinha'],
+  [4, 'Coração 500g', 'Porção', 49, 'cozinha'],
+  [5, 'Calabresa 500g', 'Porção', 39, 'cozinha'],
+  [6, 'Frango a passarinho 500g', 'Porção', 36, 'cozinha'],
+  [7, 'Batata frita 500g', 'Porção', 34, 'cozinha'],
+  [8, 'Pastel 115g', 'Carne, Frango, Pizza', 9, 'cozinha'],
+  [9, 'Caldo de cana', 'Copo', 9, 'bar']
+];
 
-    #app-screen { display: none; min-height: 100vh; flex-direction: column; }
-    header {
-      background: var(--panel); border-bottom: 1px solid var(--border);
-      padding: 12px 16px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
-      position: sticky; top: 0; z-index: 20;
-    }
-    .brand { font-weight: 800; font-size: 17px; color: var(--accent); }
-    .tabs { display: flex; flex-wrap: wrap; gap: 6px; }
-    .tab-btn {
-      padding: 8px 12px; border-radius: 10px; border: 1px solid var(--border);
-      background: transparent; color: var(--text); cursor: pointer; font-weight: 600; font-size: 13px;
-    }
-    .tab-btn.active { background: var(--accent); color: var(--bg); border-color: var(--accent); }
-    .user-bar { display: flex; gap: 8px; align-items: center; font-size: 12px; }
-    .sync-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--warn); margin-right: 4px; }
-    .sync-dot.online { background: var(--ok); }
-    .btn {
-      padding: 8px 12px; border-radius: 10px; border: none; cursor: pointer; font-weight: 700; font-size: 13px;
-      background: var(--accent); color: var(--bg);
-    }
-    .btn.secondary { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
-    .btn.danger { background: var(--danger); color: #fff; }
-    .btn.ok { background: var(--ok); color: #fff; }
+function getSpreadsheet() {
+  const active = SpreadsheetApp.getActiveSpreadsheet();
+  if (active) return active;
+  const files = DriveApp.getFilesByName('Cedros360lanchonete');
+  if (files.hasNext()) {
+    return SpreadsheetApp.openById(files.next().getId());
+  }
+  const created = SpreadsheetApp.create('Cedros360lanchonete');
+  return created;
+}
 
-    main { padding: 16px; max-width: 1280px; width: 100%; margin: 0 auto; flex: 1; }
-    .view { display: none; }
-    .view.active { display: block; }
-    .pdv-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 16px; }
-    @media (max-width: 900px) { .pdv-grid { grid-template-columns: 1fr; } }
-    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 16px; }
-    .card h2 { margin: 0 0 12px; font-size: 16px; color: var(--accent); }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
-    input, select {
-      background: var(--bg); color: var(--text); border: 1px solid var(--border);
-      border-radius: 10px; padding: 9px 12px; font-size: 14px;
-    }
-    .products { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
-    .prod {
-      background: var(--panel-2); border: 1px solid var(--border); border-radius: 12px;
-      padding: 12px; cursor: pointer; text-align: left; color: var(--text);
-    }
-    .prod:hover { border-color: var(--accent); }
-    .prod .dest { font-size: 10px; text-transform: uppercase; color: var(--muted); }
-    .prod .nome { font-weight: 700; margin: 4px 0; font-size: 14px; }
-    .prod .preco { color: var(--accent); font-weight: 800; }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { padding: 8px 6px; border-bottom: 1px solid var(--border); text-align: left; }
-    .total-box { font-size: 20px; font-weight: 800; color: var(--accent); margin: 12px 0; display: flex; justify-content: space-between; }
-    .kds-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
-    .comanda { background: var(--panel-2); border: 1px solid var(--border); border-left: 5px solid var(--warn); border-radius: 14px; padding: 14px; }
-    .comanda.pronto { border-left-color: var(--ok); opacity: 0.78; }
-    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; background: var(--bg); }
+function ensureSheets(ss) {
+  let menuSheet = ss.getSheetByName(SHEET_MENU);
+  if (!menuSheet) {
+    menuSheet = ss.insertSheet(SHEET_MENU);
+    menuSheet.appendRow(['id', 'nome', 'obs', 'preco', 'dest']);
+    DEFAULT_MENU_ROWS.forEach(r => menuSheet.appendRow(r));
+  }
 
-    #print-area { display: none; }
-    @media print {
-      @page { margin: 2mm; }
-      body { background: #fff !important; color: #000 !important; }
-      #login-screen, #app-screen { display: none !important; }
-      #print-area {
-        display: block !important; width: 72mm; margin: 0 auto;
-        font-family: 'Courier New', monospace; font-size: 12px; color: #000;
-      }
-      #print-area h3 { text-align: center; margin: 0 0 4px; font-size: 15px; }
-      #print-area hr { border: 0; border-top: 1px dashed #000; margin: 6px 0; }
-      #print-area .line { display: flex; justify-content: space-between; margin: 3px 0; }
-    }
-  </style>
-</head>
-<body>
+  let tablesSheet = ss.getSheetByName(SHEET_TABLES);
+  if (!tablesSheet) {
+    tablesSheet = ss.insertSheet(SHEET_TABLES);
+    tablesSheet.appendRow(['id', 'cliente', 'itens_json']);
+  }
 
-  <section id="login-screen">
-    <div class="login-card">
-      <h1>CEDROS 360°</h1>
-      <p>Lanchonete & Bar • Digite o seu PIN</p>
-      <div id="pin-display" class="pin-display"></div>
-      <div class="keypad" id="keypad">
-        <button class="key" data-k="1">1</button>
-        <button class="key" data-k="2">2</button>
-        <button class="key" data-k="3">3</button>
-        <button class="key" data-k="4">4</button>
-        <button class="key" data-k="5">5</button>
-        <button class="key" data-k="6">6</button>
-        <button class="key" data-k="7">7</button>
-        <button class="key" data-k="8">8</button>
-        <button class="key" data-k="9">9</button>
-        <button class="key clear" id="pin-clear">Limpar</button>
-        <button class="key" data-k="0">0</button>
-        <button class="key ok" id="pin-ok">Entrar</button>
-      </div>
-      <div id="login-err" class="login-err"></div>
-    </div>
-  </section>
+  let ordersSheet = ss.getSheetByName(SHEET_ORDERS);
+  if (!ordersSheet) {
+    ordersSheet = ss.insertSheet(SHEET_ORDERS);
+    ordersSheet.appendRow(['id', 'dest', 'mesa', 'hora', 'itens_json', 'pronto']);
+  }
 
-  <section id="app-screen">
-    <header>
-      <div class="brand">CEDROS 360° • PDV</div>
-      <div class="tabs">
-        <button class="tab-btn active" data-tab="pdv">PDV</button>
-        <button class="tab-btn" data-tab="cozinha">Cozinha</button>
-        <button class="tab-btn" data-tab="bar">Bar</button>
-        <button class="tab-btn" data-tab="cardapio">Cardápio & Sync</button>
-        <button class="tab-btn" data-tab="caixa">Fechamento</button>
-      </div>
-      <div class="user-bar">
-        <span><span id="sync-dot" class="sync-dot"></span><span id="sync-label">Local</span></span>
-        <span id="user-label"></span>
-        <button class="btn secondary" id="logout-btn">Sair</button>
-      </div>
-    </header>
+  let salesSheet = ss.getSheetByName(SHEET_SALES);
+  if (!salesSheet) {
+    salesSheet = ss.insertSheet(SHEET_SALES);
+    salesSheet.appendRow(['id', 'data', 'hora', 'mesa', 'pagamento', 'total']);
+  }
 
-    <main>
-      <div id="view-pdv" class="view active">
-        <div class="pdv-grid">
-          <div class="card">
-            <h2>Itens</h2>
-            <div class="row">
-              <button class="btn secondary filtro-btn" data-f="todos">Todos</button>
-              <button class="btn secondary filtro-btn" data-f="cozinha">Cozinha</button>
-              <button class="btn secondary filtro-btn" data-f="bar">Bar</button>
-            </div>
-            <div id="products-list" class="products"></div>
-          </div>
+  return { menuSheet, tablesSheet, ordersSheet, salesSheet };
+}
 
-          <div class="card">
-            <h2>Comanda</h2>
-            <div class="row">
-              <input id="mesa-input" placeholder="Mesa / Cliente" style="flex:1" />
-              <select id="pagamento-select">
-                <option value="Pix">Pix</option>
-                <option value="Dinheiro">Dinheiro</option>
-                <option value="Cartão">Cartão</option>
-              </select>
-            </div>
-            <table>
-              <thead><tr><th>Item</th><th>Qtd</th><th>Subtotal</th><th></th></tr></thead>
-              <tbody id="cart-body"></tbody>
-            </table>
-            <div class="total-box"><span>Total</span><span id="cart-total">R$ 0,00</span></div>
-            <div class="row">
-              <button class="btn ok" style="flex:1" id="enviar-pedido-btn">Enviar Pedido</button>
-              <button class="btn secondary" id="print-cart-btn">Imprimir</button>
-              <button class="btn danger" id="limpar-cart-btn">Limpar</button>
-            </div>
-          </div>
-        </div>
-      </div>
+function doGet() {
+  try {
+    const ss = getSpreadsheet();
+    const { menuSheet, tablesSheet, ordersSheet, salesSheet } = ensureSheets(ss);
 
-      <div id="view-cozinha" class="view">
-        <div class="card">
-          <h2>Pedidos da Cozinha</h2>
-          <div id="kds-cozinha" class="kds-grid"></div>
-        </div>
-      </div>
+    const menuRows = menuSheet.getDataRange().getValues();
+    const menu = menuRows.slice(1).filter(r => r[0] !== '').map(r => ({
+      id: Number(r[0]),
+      nome: String(r[1] || ''),
+      obs: String(r[2] || ''),
+      preco: Number(r[3] || 0),
+      dest: String(r[4] || 'cozinha')
+    }));
 
-      <div id="view-bar" class="view">
-        <div class="card">
-          <h2>Pedidos do Bar</h2>
-          <div id="kds-bar" class="kds-grid"></div>
-        </div>
-      </div>
+    const tableRows = tablesSheet.getDataRange().getValues();
+    const tables = tableRows.slice(1).filter(r => r[0] !== '').map(r => ({
+      id: String(r[0]),
+      cliente: String(r[1] || ''),
+      itens: safeParse(r[2], [])
+    }));
 
-      <div id="view-cardapio" class="view">
-        <div class="card">
-          <h2>Sincronização entre telemóveis (Google Planilhas)</h2>
-          <p style="font-size:12px;color:var(--muted);margin-top:0">URL do Apps Script ligado para sincronizar em tempo real com todos os aparelhos.</p>
-          <div class="row">
-            <input id="api-url-input" placeholder="https://script.google.com/macros/s/.../exec" style="flex:1" />
-            <button class="btn ok" id="save-api-btn">Conectar</button>
-          </div>
-        </div>
+    const orderRows = ordersSheet.getDataRange().getValues();
+    const orders = orderRows.slice(1).filter(r => r[0] !== '').map(r => ({
+      id: String(r[0]),
+      dest: String(r[1] || 'cozinha'),
+      mesa: String(r[2] || ''),
+      hora: String(r[3] || ''),
+      itens: safeParse(r[4], []),
+      pronto: r[5] === true || String(r[5]).toLowerCase() === 'true'
+    }));
 
-        <div class="card">
-          <h2>Cadastrar Item</h2>
-          <div class="row">
-            <input id="new-nome" placeholder="Nome do item" style="flex:2" />
-            <input id="new-preco" type="number" step="0.01" placeholder="Preço" style="width:120px" />
-            <select id="new-dest">
-              <option value="cozinha">Cozinha</option>
-              <option value="bar">Bar</option>
-            </select>
-            <button class="btn" id="add-prod-btn">Adicionar</button>
-          </div>
-          <table>
-            <thead><tr><th>Nome</th><th>Setor</th><th>Preço</th><th></th></tr></thead>
-            <tbody id="menu-table-body"></tbody>
-          </table>
-        </div>
-      </div>
+    const saleRows = salesSheet.getDataRange().getValues();
+    const sales = saleRows.slice(1).filter(r => r[0] !== '').map(r => ({
+      id: String(r[0]),
+      data: String(r[1] || ''),
+      hora: String(r[2] || ''),
+      mesa: String(r[3] || ''),
+      pagamento: String(r[4] || ''),
+      total: Number(r[5] || 0)
+    }));
 
-      <div id="view-caixa" class="view">
-        <div class="card">
-          <h2>Fechamento do Dia</h2>
-          <div class="total-box"><span>Total</span><span id="day-total">R$ 0,00</span></div>
-          <table>
-            <thead><tr><th>Hora</th><th>Mesa/Cliente</th><th>Pagamento</th><th>Total</th></tr></thead>
-            <tbody id="sales-body"></tbody>
-          </table>
-        </div>
-      </div>
-    </main>
-  </section>
+    return jsonOut({ ok: true, menu, tables, orders, sales });
+  } catch (err) {
+    return jsonOut({ ok: false, error: err.message });
+  }
+}
 
-  <div id="print-area"></div>
+function doPost(e) {
+  try {
+    const body = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    const action = body.action;
+    const ss = getSpreadsheet();
+    const { menuSheet, tablesSheet, ordersSheet, salesSheet } = ensureSheets(ss);
 
-  <script>
-    const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbxHS7UdhYO25CQJqcndBaeZkp4JT3dzy3T0u6dJE2bawMp2JytNMdp-lbWG48te6ve3/exec';
-    let API_URL = localStorage.getItem('cedros360_api_url') || DEFAULT_API_URL;
-
-    const ROLES = { '3600': 'Admin', '1111': 'Garçom', '2222': 'Cozinha', '3333': 'Bar' };
-    const STORAGE = {
-      menu: 'cedros360_pdv_menu_v2',
-      orders: 'cedros360_pdv_orders_v2',
-      sales: 'cedros360_pdv_sales_v2'
-    };
-
-    const DEFAULT_MENU = [
-      { id: 1, nome: 'Filé duplo na grelha', preco: 68, dest: 'cozinha' },
-      { id: 2, nome: 'Alcatra 500g', preco: 59, dest: 'cozinha' },
-      { id: 3, nome: 'Isca de peixe', preco: 58, dest: 'cozinha' },
-      { id: 4, nome: 'Coração 500g', preco: 49, dest: 'cozinha' },
-      { id: 5, nome: 'Calabresa 500g', preco: 39, dest: 'cozinha' },
-      { id: 6, nome: 'Frango a passarinho 500g', preco: 36, dest: 'cozinha' },
-      { id: 7, nome: 'Batata frita 500g', preco: 34, dest: 'cozinha' },
-      { id: 8, nome: 'Pastel 115g', preco: 9, dest: 'cozinha' },
-      { id: 9, nome: 'Caldo de cana', preco: 9, dest: 'bar' }
-    ];
-
-    let pinBuffer = '', currentRole = null, filtroSetor = 'todos', cart = [], syncTimer = null;
-    let menu = JSON.parse(localStorage.getItem(STORAGE.menu) || 'null') || DEFAULT_MENU;
-    let orders = JSON.parse(localStorage.getItem(STORAGE.orders) || '[]');
-    let sales = JSON.parse(localStorage.getItem(STORAGE.sales) || '[]');
-
-    const brl = v => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-    const saveLocal = () => {
-      localStorage.setItem(STORAGE.menu, JSON.stringify(menu));
-      localStorage.setItem(STORAGE.orders, JSON.stringify(orders));
-      localStorage.setItem(STORAGE.sales, JSON.stringify(sales));
-    };
-
-    function setSyncStatus(online, text) {
-      document.getElementById('sync-dot').classList.toggle('online', online);
-      document.getElementById('sync-label').textContent = text;
-    }
-
-    async function pullFromCloud() {
-      if (!API_URL) return setSyncStatus(false, 'Local');
-      try {
-        const res = await fetch(API_URL, { cache: 'no-store' });
-        const data = await res.json();
-        if (data && data.ok) {
-          if (data.menu && data.menu.length) menu = data.menu;
-          orders = data.orders || [];
-          sales = data.sales || [];
-          saveLocal();
-          renderTudo();
-          setSyncStatus(true, 'Sincronizado');
+    if (action === 'add_menu' && body.item) {
+      const it = body.item;
+      menuSheet.appendRow([it.id, it.nome, it.obs || '', it.preco, it.dest]);
+    } else if (action === 'edit_menu' && body.item) {
+      const it = body.item;
+      const rows = menuSheet.getDataRange().getValues();
+      for (let i = 1; i < rows.length; i++) {
+        if (Number(rows[i][0]) === Number(it.id)) {
+          menuSheet.getRange(i + 1, 1, 1, 5).setValues([[it.id, it.nome, it.obs || '', it.preco, it.dest]]);
+          break;
         }
-      } catch (e) {
-        setSyncStatus(false, 'Offline');
       }
-    }
-
-    async function pushToCloud(payload) {
-      if (!API_URL) return;
-      try {
-        await fetch(API_URL, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
-        setTimeout(pullFromCloud, 800);
-      } catch (e) {
-        setSyncStatus(false, 'Erro sync');
-      }
-    }
-
-    const pinDisplay = document.getElementById('pin-display');
-    const loginErr = document.getElementById('login-err');
-    document.querySelectorAll('#keypad .key[data-k]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        if (pinBuffer.length < 6) {
-          pinBuffer += btn.dataset.k;
-          pinDisplay.textContent = '•'.repeat(pinBuffer.length);
-          loginErr.textContent = '';
+    } else if (action === 'del_menu') {
+      const rows = menuSheet.getDataRange().getValues();
+      for (let i = rows.length - 1; i >= 1; i--) {
+        if (Number(rows[i][0]) === Number(body.id)) {
+          menuSheet.deleteRow(i + 1);
+          break;
         }
+      }
+    } else if (action === 'save_tables' && Array.isArray(body.tables)) {
+      writeTables(tablesSheet, body.tables);
+    } else if (action === 'new_order') {
+      (body.orders || []).forEach(o => {
+        ordersSheet.appendRow([o.id, o.dest, o.mesa, o.hora, JSON.stringify(o.itens || []), false]);
       });
-    });
-    document.getElementById('pin-clear').addEventListener('click', () => {
-      pinBuffer = ''; pinDisplay.textContent = ''; loginErr.textContent = '';
-    });
-    document.getElementById('pin-ok').addEventListener('click', () => {
-      const role = ROLES[pinBuffer];
-      if (!role) { loginErr.textContent = 'PIN inválido.'; pinBuffer = ''; pinDisplay.textContent = ''; return; }
-      currentRole = role; pinBuffer = ''; pinDisplay.textContent = ''; loginErr.textContent = '';
-      document.getElementById('user-label').textContent = role;
-      document.getElementById('api-url-input').value = API_URL;
-      document.getElementById('login-screen').style.display = 'none';
-      document.getElementById('app-screen').style.display = 'flex';
-      trocarAba(role === 'Cozinha' ? 'cozinha' : role === 'Bar' ? 'bar' : 'pdv');
-      renderTudo();
-      pullFromCloud();
-      if (syncTimer) clearInterval(syncTimer);
-      syncTimer = setInterval(pullFromCloud, 6000);
-    });
-    document.getElementById('logout-btn').addEventListener('click', () => {
-      if (syncTimer) clearInterval(syncTimer);
-      document.getElementById('app-screen').style.display = 'none';
-      document.getElementById('login-screen').style.display = 'flex';
-    });
-
-    function trocarAba(tab) {
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
-      document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === `view-${tab}`));
-    }
-    document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => trocarAba(b.dataset.tab)));
-
-    document.getElementById('save-api-btn').addEventListener('click', () => {
-      API_URL = document.getElementById('api-url-input').value.trim();
-      localStorage.setItem('cedros360_api_url', API_URL);
-      pullFromCloud();
-      alert(API_URL ? 'URL guardado! A sincronizar com a planilha...' : 'Voltou para modo local.');
-    });
-
-    document.querySelectorAll('.filtro-btn').forEach(btn => {
-      btn.addEventListener('click', () => { filtroSetor = btn.dataset.f; renderProdutos(); });
-    });
-
-    function renderProdutos() {
-      const items = filtroSetor === 'todos' ? menu : menu.filter(m => m.dest === filtroSetor);
-      document.getElementById('products-list').innerHTML = items.map(i => `
-        <button class="prod" onclick="addCart(${i.id})">
-          <div class="dest">${i.dest}</div>
-          <div class="nome">${i.nome}</div>
-          <div class="preco">${brl(i.preco)}</div>
-        </button>`).join('');
+      if (Array.isArray(body.tables)) writeTables(tablesSheet, body.tables);
+    } else if (action === 'toggle_pronto') {
+      const rows = ordersSheet.getDataRange().getValues();
+      for (let i = 1; i < rows.length; i++) {
+        if (String(rows[i][0]) === String(body.id)) {
+          ordersSheet.getRange(i + 1, 6).setValue(Boolean(body.pronto));
+          break;
+        }
+      }
+    } else if (action === 'close_table') {
+      if (body.sale) {
+        const s = body.sale;
+        salesSheet.appendRow([s.id, s.data, s.hora, s.mesa, s.pagamento, s.total]);
+      }
+      if (Array.isArray(body.tables)) writeTables(tablesSheet, body.tables);
     }
 
-    window.addCart = id => {
-      const p = menu.find(m => m.id === id);
-      if (!p) return;
-      const f = cart.find(c => c.id === id);
-      if (f) f.qtd++; else cart.push({ ...p, qtd: 1 });
-      renderCart();
-    };
-    window.chgQtd = (id, d) => {
-      const i = cart.findIndex(c => c.id === id);
-      if (i === -1) return;
-      cart[i].qtd += d;
-      if (cart[i].qtd <= 0) cart.splice(i, 1);
-      renderCart();
-    };
-    function renderCart() {
-      let total = 0;
-      document.getElementById('cart-body').innerHTML = cart.map(c => {
-        const sub = c.preco * c.qtd; total += sub;
-        return `<tr><td>${c.nome}</td><td><button class="btn secondary" onclick="chgQtd(${c.id},-1)">-</button> <strong>${c.qtd}</strong> <button class="btn secondary" onclick="chgQtd(${c.id},1)">+</button></td><td>${brl(sub)}</td><td><button class="btn danger" onclick="chgQtd(${c.id},-999)">x</button></td></tr>`;
-      }).join('');
-      document.getElementById('cart-total').textContent = brl(total);
-    }
-    document.getElementById('limpar-cart-btn').addEventListener('click', () => { cart = []; renderCart(); });
+    return jsonOut({ ok: true });
+  } catch (err) {
+    return jsonOut({ ok: false, error: err.message });
+  }
+}
 
-    function imprimirComanda({ titulo, mesa, hora, itens, pagamento, total }) {
-      const area = document.getElementById('print-area');
-      area.innerHTML = `
-        <h3>CEDROS 360°</h3>
-        <div style="text-align:center;font-size:11px">${titulo}</div>
-        <hr/>
-        <div class="line"><span>Mesa/Cliente:</span><strong>${mesa}</strong></div>
-        <div class="line"><span>Hora:</span><span>${hora}</span></div>
-        ${pagamento ? `<div class="line"><span>Pagamento:</span><span>${pagamento}</span></div>` : ''}
-        <hr/>
-        ${itens.map(i => `<div class="line"><span>${i.qtd}x ${i.nome}</span><span>${i.preco ? brl(i.preco * i.qtd) : ''}</span></div>`).join('')}
-        ${total != null ? `<hr/><div class="line"><strong>TOTAL</strong><strong>${brl(total)}</strong></div>` : ''}
-        <hr/>
-        <div style="text-align:center;font-size:10px">Obrigado pela preferência!</div>
-      `;
-      window.print();
-    }
+function writeTables(sheet, tables) {
+  sheet.clearContents();
+  sheet.appendRow(['id', 'cliente', 'itens_json']);
+  tables.forEach(t => {
+    sheet.appendRow([t.id, t.cliente || '', JSON.stringify(t.itens || [])]);
+  });
+}
 
-    document.getElementById('print-cart-btn').addEventListener('click', () => {
-      if (!cart.length) return alert('Adicione itens para imprimir.');
-      imprimirComanda({
-        titulo: 'COMANDA',
-        mesa: document.getElementById('mesa-input').value.trim() || 'Balcão',
-        hora: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
-        itens: cart,
-        pagamento: document.getElementById('pagamento-select').value,
-        total: cart.reduce((a, c) => a + c.preco * c.qtd, 0)
-      });
-    });
+function safeParse(val, fallback) {
+  try {
+    if (!val) return fallback;
+    return typeof val === 'string' ? JSON.parse(val) : val;
+  } catch (e) {
+    return fallback;
+  }
+}
 
-    document.getElementById('enviar-pedido-btn').addEventListener('click', () => {
-      if (!cart.length) return alert('Adicione pelo menos um item.');
-      const mesa = document.getElementById('mesa-input').value.trim() || 'Balcão';
-      const pagamento = document.getElementById('pagamento-select').value;
-      const total = cart.reduce((a, c) => a + c.preco * c.qtd, 0);
-      const hora = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-      const data = new Date().toLocaleDateString('pt-BR');
-      const newOrders = [];
-      const coz = cart.filter(c => c.dest === 'cozinha');
-      const bar = cart.filter(c => c.dest === 'bar');
-      if (coz.length) newOrders.push({ id: Date.now() + '-c', dest: 'cozinha', mesa, hora, itens: coz, pronto: false });
-      if (bar.length) newOrders.push({ id: Date.now() + '-b', dest: 'bar', mesa, hora, itens: bar, pronto: false });
-      const sale = { id: String(Date.now()), data, hora, mesa, pagamento, total };
-
-      orders.push(...newOrders);
-      sales.push(sale);
-      saveLocal();
-      pushToCloud({ action: 'new_order', orders: newOrders, sale });
-      cart = [];
-      document.getElementById('mesa-input').value = '';
-      renderTudo();
-      alert('Pedido enviado!');
-    });
-
-    window.marcarPronto = id => {
-      const o = orders.find(x => x.id === id);
-      if (!o) return;
-      o.pronto = !o.pronto;
-      saveLocal();
-      pushToCloud({ action: 'toggle_pronto', id: o.id, pronto: o.pronto });
-      renderKDS();
-    };
-    window.imprimirOrdem = id => {
-      const o = orders.find(x => x.id === id);
-      if (!o) return;
-      imprimirComanda({ titulo: `SETOR: ${o.dest.toUpperCase()}`, mesa: o.mesa, hora: o.hora, itens: o.itens });
-    };
-
-    function renderKDS() {
-      ['cozinha', 'bar'].forEach(setor => {
-        const list = orders.filter(o => o.dest === setor);
-        document.getElementById(`kds-${setor}`).innerHTML = list.length ? list.map(o => `
-          <div class="comanda ${o.pronto ? 'pronto' : ''}">
-            <div style="display:flex;justify-content:space-between;margin-bottom:8px"><strong>${o.mesa}</strong><span class="badge">${o.hora}</span></div>
-            <ul style="margin:0 0 10px;padding-left:18px;font-size:13px">${o.itens.map(i => `<li>${i.qtd}x ${i.nome}</li>`).join('')}</ul>
-            <div class="row" style="margin:0">
-              <button class="btn ${o.pronto ? 'secondary' : 'ok'}" style="flex:1" onclick="marcarPronto('${o.id}')">${o.pronto ? 'Pronto' : 'Concluir'}</button>
-              <button class="btn secondary" onclick="imprimirOrdem('${o.id}')">Imprimir</button>
-            </div>
-          </div>`).join('') : '<p style="color:var(--muted)">Sem pedidos.</p>';
-      });
-    }
-
-    document.getElementById('add-prod-btn').addEventListener('click', () => {
-      const nome = document.getElementById('new-nome').value.trim();
-      const preco = parseFloat(document.getElementById('new-preco').value);
-      const dest = document.getElementById('new-dest').value;
-      if (!nome || isNaN(preco) || preco <= 0) return alert('Preencha nome e preço válidos.');
-      const item = { id: Date.now(), nome, preco, dest };
-      menu.push(item);
-      document.getElementById('new-nome').value = '';
-      document.getElementById('new-preco').value = '';
-      saveLocal();
-      pushToCloud({ action: 'add_menu', item });
-      renderTudo();
-    });
-    window.delProd = id => {
-      menu = menu.filter(m => m.id !== id);
-      saveLocal();
-      pushToCloud({ action: 'del_menu', id });
-      renderTudo();
-    };
-    function renderMenuTable() {
-      document.getElementById('menu-table-body').innerHTML = menu.map(m =>
-        `<tr><td>${m.nome}</td><td>${m.dest}</td><td>${brl(m.preco)}</td><td><button class="btn danger" onclick="delProd(${m.id})">Excluir</button></td></tr>`
-      ).join('');
-    }
-    function renderSales() {
-      document.getElementById('day-total').textContent = brl(sales.reduce((a, s) => a + Number(s.total || 0), 0));
-      document.getElementById('sales-body').innerHTML = sales.slice().reverse().map(s =>
-        `<tr><td>${s.hora}</td><td>${s.mesa}</td><td>${s.pagamento}</td><td>${brl(s.total)}</td></tr>`
-      ).join('');
-    }
-    function renderTudo() { renderProdutos(); renderCart(); renderKDS(); renderMenuTable(); renderSales(); }
-  </script>
-</body>
-</html>
+function jsonOut(obj) {
+  return ContentService
+    .createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}
