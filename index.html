@@ -125,6 +125,7 @@
     .btn.secondary { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
     .btn.danger { background: var(--danger); color: #fff; }
     .btn.ok { background: var(--ok); color: #fff; }
+    .btn.sm { padding: 4px 8px; font-size: 12px; }
 
     main { padding: 16px; max-width: 1320px; width: 100%; margin: 0 auto; flex: 1; }
     .view { display: none; }
@@ -140,7 +141,6 @@
       padding: 9px 12px;
       font-size: 14px;
     }
-    textarea { width: 100%; min-height: 68px; resize: vertical; }
 
     .tables-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 12px; }
     .mesa-card {
@@ -161,8 +161,8 @@
     .mesa-total { margin-top: 10px; font-size: 16px; font-weight: 800; color: var(--accent); }
     .mesa-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
 
-    .pdv-grid { display: grid; grid-template-columns: 1.45fr 1fr; gap: 16px; }
-    @media (max-width: 920px) { .pdv-grid { grid-template-columns: 1fr; } }
+    .pdv-grid { display: grid; grid-template-columns: 1.4fr 1.1fr; gap: 16px; }
+    @media (max-width: 960px) { .pdv-grid { grid-template-columns: 1fr; } }
     .products { display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 10px; }
     .prod {
       background: var(--panel-2);
@@ -180,21 +180,25 @@
     .prod .preco { color: var(--accent); font-weight: 800; }
 
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { padding: 8px 6px; border-bottom: 1px solid var(--border); text-align: left; }
+    th, td { padding: 8px 6px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    .item-obs-input { width: 100%; margin-top: 5px; padding: 5px 8px; font-size: 12px; border-radius: 8px; }
+    .tag-env { display: inline-block; font-size: 10px; padding: 1px 6px; border-radius: 999px; background: rgba(46, 168, 115, 0.2); color: #8ef0c0; margin-left: 4px; }
+    .tag-pend { display: inline-block; font-size: 10px; padding: 1px 6px; border-radius: 999px; background: rgba(229, 169, 60, 0.25); color: #ffd480; margin-left: 4px; }
     .total-box { font-size: 20px; font-weight: 800; color: var(--accent); margin: 12px 0; display: flex; justify-content: space-between; }
 
-    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
     .stat-card { background: var(--panel-2); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
     .stat-label { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
-    .stat-val { font-size: 20px; font-weight: 800; color: var(--accent); }
+    .stat-val { font-size: 19px; font-weight: 800; color: var(--accent); }
 
-    .obs-box { background: var(--bg); border: 1px dashed var(--accent); border-radius: 10px; padding: 10px; margin: 10px 0; }
-    .obs-box label { display: block; font-size: 12px; font-weight: 700; color: var(--accent); margin-bottom: 6px; }
+    .bal-date-box { background: var(--panel-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+    .bal-date-title { font-weight: 800; color: var(--accent); margin-bottom: 6px; font-size: 14px; }
+    .bal-item-line { font-size: 13px; padding: 2px 0; }
 
     .kds-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
     .comanda { background: var(--panel-2); border: 1px solid var(--border); border-left: 5px solid var(--warn); border-radius: 14px; padding: 14px; }
     .comanda.pronto { border-left-color: var(--ok); opacity: 0.78; }
-    .kds-obs { background: rgba(212, 163, 89, 0.14); border-left: 3px solid var(--accent); padding: 6px 8px; border-radius: 6px; font-size: 12px; margin-bottom: 10px; color: var(--text); }
+    .kds-item-obs { font-size: 12px; color: var(--accent); margin-top: 2px; }
     .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; background: var(--bg); }
 
     #print-area { display: none; }
@@ -206,6 +210,7 @@
       #print-area h3 { text-align: center; margin: 0 0 4px; font-size: 15px; }
       #print-area hr { border: 0; border-top: 1px dashed #000; margin: 6px 0; }
       #print-area .line { display: flex; justify-content: space-between; margin: 3px 0; }
+      #print-area .p-obs { font-size: 11px; margin: 0 0 4px 10px; }
     }
   </style>
 </head>
@@ -289,22 +294,18 @@
               <select id="pagamento-select">
                 <option value="Pix">Pix</option>
                 <option value="Dinheiro">Dinheiro</option>
-                <option value="Cartão">Cartão</option>
+                <option value="Crédito">Cartão Crédito</option>
+                <option value="Débito">Cartão Débito</option>
               </select>
             </div>
             <table>
-              <thead><tr><th>Item</th><th>Qtd</th><th>Subtotal</th><th></th></tr></thead>
+              <thead><tr><th>Item / Obs.</th><th>Qtd</th><th>Subtotal</th><th></th></tr></thead>
               <tbody id="cart-body"></tbody>
             </table>
 
-            <div class="obs-box">
-              <label for="pedido-obs-input">Obs: (vai para Cozinha / Bar e Impressão)</label>
-              <textarea id="pedido-obs-input" placeholder="Ex: sem cebola, carne ao ponto, gelo e limão, pastel 2 carne e 1 frango..."></textarea>
-            </div>
-
             <div class="total-box"><span>Total da Mesa</span><span id="cart-total">R$ 0,00</span></div>
             <div class="row">
-              <button type="button" class="btn ok" style="flex:1" id="enviar-pedido-btn">Enviar p/ Setores</button>
+              <button type="button" class="btn ok" style="flex:1" id="enviar-pedido-btn">Enviar Novos p/ Setores</button>
               <button type="button" class="btn secondary" id="print-cart-btn">Imprimir</button>
             </div>
             <div class="row" style="margin-bottom:0">
@@ -346,8 +347,13 @@
             <div class="stat-card"><div class="stat-label">Ticket Médio</div><div class="stat-val" id="bal-ticket">R$ 0,00</div></div>
             <div class="stat-card"><div class="stat-label">Pix</div><div class="stat-val" id="bal-pix">R$ 0,00</div></div>
             <div class="stat-card"><div class="stat-label">Dinheiro</div><div class="stat-val" id="bal-dinheiro">R$ 0,00</div></div>
-            <div class="stat-card"><div class="stat-label">Cartão</div><div class="stat-val" id="bal-cartao">R$ 0,00</div></div>
+            <div class="stat-card"><div class="stat-label">Crédito</div><div class="stat-val" id="bal-credito">R$ 0,00</div></div>
+            <div class="stat-card"><div class="stat-label">Débito</div><div class="stat-val" id="bal-debito">R$ 0,00</div></div>
           </div>
+
+          <h2>Itens Vendidos por Data</h2>
+          <div id="bal-itens-por-data"></div>
+
           <h2>Histórico de Vendas</h2>
           <table>
             <thead><tr><th>Data</th><th>Hora</th><th>Mesa/Cliente</th><th>Pagamento</th><th>Total</th></tr></thead>
@@ -428,10 +434,10 @@
     try { API_URL = localStorage.getItem('cedros360_api_url') || DEFAULT_API_URL; } catch (_) {}
 
     var STORAGE = {
-      menu: 'cedros360_menu_v11',
-      tables: 'cedros360_tables_v11',
-      orders: 'cedros360_orders_v11',
-      sales: 'cedros360_sales_v11'
+      menu: 'cedros360_menu_v13',
+      tables: 'cedros360_tables_v13',
+      orders: 'cedros360_orders_v13',
+      sales: 'cedros360_sales_v13'
     };
 
     var DEFAULT_MENU = [
@@ -443,14 +449,32 @@
       { id: 6, nome: 'Frango a passarinho 500g', obs: 'Porção', preco: 36, dest: 'cozinha' },
       { id: 7, nome: 'Batata frita 500g', obs: 'Porção', preco: 34, dest: 'cozinha' },
       { id: 8, nome: 'Pastel 115g', obs: 'Carne, Frango, Pizza', preco: 9, dest: 'cozinha' },
-      { id: 9, nome: 'Caldo de cana', obs: 'Copo', preco: 9, dest: 'bar' }
+      { id: 9, nome: 'Caldo de cana', obs: 'Copo', preco: 9, dest: 'cozinha' },
+      { id: 10, nome: 'Amstel', obs: '', preco: 6, dest: 'bar' },
+      { id: 11, nome: 'Original', obs: '', preco: 8, dest: 'bar' },
+      { id: 12, nome: 'Heineken Lata ZERO ALCOOL', obs: '', preco: 15, dest: 'bar' },
+      { id: 13, nome: 'Heineken LONG NECK', obs: '', preco: 12, dest: 'bar' },
+      { id: 14, nome: 'RED BULL', obs: '', preco: 15, dest: 'bar' },
+      { id: 15, nome: 'MONSTER MANGO LOCO (AZUL)', obs: '', preco: 18, dest: 'bar' },
+      { id: 16, nome: 'MONSTER PESSEGO (LARANJA)', obs: '', preco: 18, dest: 'bar' },
+      { id: 17, nome: 'MONSTER WHITE (BRANCO)', obs: '', preco: 18, dest: 'bar' },
+      { id: 18, nome: 'COCA COLA LATA', obs: '', preco: 6, dest: 'bar' },
+      { id: 19, nome: 'COCA COLA ZERO LATA', obs: '', preco: 6, dest: 'bar' },
+      { id: 20, nome: 'FANTA UVA', obs: '', preco: 6, dest: 'bar' },
+      { id: 21, nome: 'FANTA LARANJA', obs: '', preco: 6, dest: 'bar' },
+      { id: 22, nome: 'GUARANÁ ANTARTICA', obs: '', preco: 6, dest: 'bar' },
+      { id: 23, nome: 'Água Mineral', obs: '', preco: 5, dest: 'bar' },
+      { id: 24, nome: 'Água Mineral COM GÁS', obs: '', preco: 5, dest: 'bar' },
+      { id: 25, nome: 'Caipirinha Limão', obs: 'vodka smirnoff', preco: 25, dest: 'bar' },
+      { id: 26, nome: 'COPÃO ENERGÉTICO', obs: 'Red Bull, gelo sabor, vodka smirnoff', preco: 30, dest: 'bar' },
+      { id: 27, nome: 'COPÃO REFRI', obs: 'Refrigerante, gelo sabor, vodka smirnoff', preco: 22, dest: 'bar' }
     ];
 
     function makeDefaultTables(qtd) {
       var n = qtd || 12;
       var list = [];
-      for (var i = 0; i < n; i++) list.push({ id: 'Mesa ' + (i + 1), cliente: '', obs: '', itens: [] });
-      list.push({ id: 'Balcão', cliente: '', obs: '', itens: [] });
+      for (var i = 0; i < n; i++) list.push({ id: 'Mesa ' + (i + 1), cliente: '', itens: [] });
+      list.push({ id: 'Balcão', cliente: '', itens: [] });
       return list;
     }
 
@@ -588,22 +612,32 @@
       if (!m) return;
       document.getElementById('mesa-ativa-titulo').textContent = m.id;
       document.getElementById('cliente-input').value = m.cliente || '';
-      document.getElementById('pedido-obs-input').value = m.obs || '';
       var body = document.getElementById('cart-body');
       var total = 0;
       body.innerHTML = (m.itens || []).map(function (c) {
         var sub = c.preco * c.qtd;
         total += sub;
+        var enviadas = Number(c.qtdEnviada || 0);
+        var pendentes = Math.max(0, c.qtd - enviadas);
+        var statusTag = '';
+        if (enviadas > 0 && pendentes === 0) statusTag = '<span class="tag-env">Enviado</span>';
+        else if (enviadas > 0 && pendentes > 0) statusTag = '<span class="tag-pend">+' + pendentes + ' novo</span>';
+        else statusTag = '<span class="tag-pend">Novo</span>';
+
+        var safeObs = String(c.obsItem || '').replace(/"/g, '&quot;');
         return (
           '<tr>' +
-            '<td>' + c.nome + '</td>' +
             '<td>' +
-              '<button type="button" class="btn secondary" data-id="' + c.id + '" data-delta="-1">-</button> ' +
-              '<strong>' + c.qtd + '</strong> ' +
-              '<button type="button" class="btn secondary" data-id="' + c.id + '" data-delta="1">+</button>' +
+              '<strong>' + c.nome + '</strong>' + statusTag +
+              '<input type="text" class="item-obs-input" data-obs-id="' + c.id + '" value="' + safeObs + '" placeholder="Obs: ex. sem cebola" />' +
             '</td>' +
-            '<td>' + brl(sub) + '</td>' +
-            '<td><button type="button" class="btn danger" data-id="' + c.id + '" data-delta="-999">x</button></td>' +
+            '<td style="white-space:nowrap">' +
+              '<button type="button" class="btn secondary sm" data-id="' + c.id + '" data-delta="-1">-</button> ' +
+              '<strong>' + c.qtd + '</strong> ' +
+              '<button type="button" class="btn secondary sm" data-id="' + c.id + '" data-delta="1">+</button>' +
+            '</td>' +
+            '<td style="white-space:nowrap">' + brl(sub) + '</td>' +
+            '<td><button type="button" class="btn danger sm" data-id="' + c.id + '" data-delta="-999">x</button></td>' +
           '</tr>'
         );
       }).join('');
@@ -619,9 +653,9 @@
         '<div class="line"><span>Hora:</span><span>' + opts.hora + '</span></div>' +
         (opts.pagamento ? '<div class="line"><span>Pagamento:</span><span>' + opts.pagamento + '</span></div>' : '') + '<hr/>' +
         opts.itens.map(function (i) {
-          return '<div class="line"><span>' + i.qtd + 'x ' + i.nome + '</span><span>' + (i.preco ? brl(i.preco * i.qtd) : '') + '</span></div>';
+          var obsTxt = i.obsItem ? '<div class="p-obs">Obs: ' + i.obsItem + '</div>' : '';
+          return '<div class="line"><span>' + i.qtd + 'x ' + i.nome + '</span><span>' + (i.preco ? brl(i.preco * i.qtd) : '') + '</span></div>' + obsTxt;
         }).join('') +
-        (opts.obs ? '<hr/><div><strong>OBS:</strong> ' + opts.obs + '</div>' : '') +
         (opts.total != null ? '<hr/><div class="line"><strong>TOTAL</strong><strong>' + brl(opts.total) + '</strong></div>' : '') + '<hr/>';
       window.print();
     }
@@ -635,8 +669,11 @@
           return (
             '<div class="comanda ' + (o.pronto ? 'pronto' : '') + '">' +
               '<div style="display:flex;justify-content:space-between;margin-bottom:8px"><strong>' + o.mesa + '</strong><span class="badge">' + o.hora + '</span></div>' +
-              '<ul style="margin:0 0 10px;padding-left:18px;font-size:13px">' + o.itens.map(function (i) { return '<li>' + i.qtd + 'x ' + i.nome + '</li>'; }).join('') + '</ul>' +
-              (o.obs ? '<div class="kds-obs"><strong>Obs:</strong> ' + o.obs + '</div>' : '') +
+              '<ul style="margin:0 0 10px;padding-left:18px;font-size:13px">' +
+                o.itens.map(function (i) {
+                  return '<li><strong>' + i.qtd + 'x ' + i.nome + '</strong>' + (i.obsItem ? '<div class="kds-item-obs">Obs: ' + i.obsItem + '</div>' : '') + '</li>';
+                }).join('') +
+              '</ul>' +
               '<div class="row" style="margin:0">' +
                 '<button type="button" class="btn ' + (o.pronto ? 'secondary' : 'ok') + '" style="flex:1" data-act="pronto" data-id="' + o.id + '">' + (o.pronto ? 'Pronto' : 'Concluir') + '</button>' +
                 '<button type="button" class="btn secondary" data-act="print" data-id="' + o.id + '">Imprimir</button>' +
@@ -667,8 +704,8 @@
             '<td>' + m.dest + '</td>' +
             '<td>' + brl(m.preco) + '</td>' +
             '<td>' +
-              '<button type="button" class="btn secondary" data-act="edit" data-id="' + m.id + '">Editar</button> ' +
-              '<button type="button" class="btn danger" data-act="del" data-id="' + m.id + '">Excluir</button>' +
+              '<button type="button" class="btn secondary sm" data-act="edit" data-id="' + m.id + '">Editar</button> ' +
+              '<button type="button" class="btn danger sm" data-act="del" data-id="' + m.id + '">Excluir</button>' +
             '</td>' +
           '</tr>'
         );
@@ -681,14 +718,42 @@
       var ticket = qtd ? total / qtd : 0;
       var pix = sales.filter(function (s) { return s.pagamento === 'Pix'; }).reduce(function (a, s) { return a + Number(s.total || 0); }, 0);
       var din = sales.filter(function (s) { return s.pagamento === 'Dinheiro'; }).reduce(function (a, s) { return a + Number(s.total || 0); }, 0);
-      var car = sales.filter(function (s) { return s.pagamento === 'Cartão'; }).reduce(function (a, s) { return a + Number(s.total || 0); }, 0);
+      var cred = sales.filter(function (s) { return s.pagamento === 'Crédito'; }).reduce(function (a, s) { return a + Number(s.total || 0); }, 0);
+      var deb = sales.filter(function (s) { return s.pagamento === 'Débito'; }).reduce(function (a, s) { return a + Number(s.total || 0); }, 0);
 
       document.getElementById('bal-total').textContent = brl(total);
       document.getElementById('bal-qtd').textContent = String(qtd);
       document.getElementById('bal-ticket').textContent = brl(ticket);
       document.getElementById('bal-pix').textContent = brl(pix);
       document.getElementById('bal-dinheiro').textContent = brl(din);
-      document.getElementById('bal-cartao').textContent = brl(car);
+      document.getElementById('bal-credito').textContent = brl(cred);
+      document.getElementById('bal-debito').textContent = brl(deb);
+
+      var porData = {};
+      sales.forEach(function (s) {
+        var dataKey = s.data || 'Sem data';
+        if (!porData[dataKey]) porData[dataKey] = {};
+        if (Array.isArray(s.itens)) {
+          s.itens.forEach(function (it) {
+            var nome = it.nome || 'Item';
+            porData[dataKey][nome] = (porData[dataKey][nome] || 0) + Number(it.qtd || 0);
+          });
+        }
+      });
+
+      var container = document.getElementById('bal-itens-por-data');
+      var datas = Object.keys(porData).reverse();
+      if (!datas.length) {
+        container.innerHTML = '<p style="color:var(--muted);font-size:13px">Nenhuma venda registrada ainda.</p>';
+      } else {
+        container.innerHTML = datas.map(function (d) {
+          var itensMap = porData[d];
+          var linhas = Object.keys(itensMap).sort(function (a, b) { return itensMap[b] - itensMap[a]; }).map(function (nome) {
+            return '<div class="bal-item-line"><strong>' + itensMap[nome] + '</strong> - ' + nome + '</div>';
+          }).join('');
+          return '<div class="bal-date-box"><div class="bal-date-title">' + d + '</div>' + (linhas || '<div class="bal-item-line">-</div>') + '</div>';
+        }).join('');
+      }
 
       document.getElementById('sales-body').innerHTML = sales.slice().reverse().map(function (s) {
         return '<tr><td>' + (s.data || '-') + '</td><td>' + s.hora + '</td><td>' + s.mesa + '</td><td>' + s.pagamento + '</td><td>' + brl(s.total) + '</td></tr>';
@@ -739,7 +804,7 @@
         var nome = document.getElementById('nova-mesa-nome').value.trim();
         if (!nome) return alert('Digite o nome da mesa.');
         if (tables.some(function (t) { return t.id.toLowerCase() === nome.toLowerCase(); })) return alert('Já existe uma mesa com esse nome.');
-        tables.push({ id: nome, cliente: '', obs: '', itens: [] });
+        tables.push({ id: nome, cliente: '', itens: [] });
         mesaAtualId = nome;
         document.getElementById('nova-mesa-nome').value = '';
         syncTablesNow();
@@ -758,12 +823,12 @@
       document.getElementById('set-qtd-mesas-btn').addEventListener('click', function () {
         var qtd = parseInt(document.getElementById('qtd-mesas-input').value, 10);
         if (isNaN(qtd) || qtd < 1 || qtd > 60) return alert('Informe um número entre 1 e 60.');
-        var balcao = tables.find(function (t) { return t.id === 'Balcão'; }) || { id: 'Balcão', cliente: '', obs: '', itens: [] };
+        var balcao = tables.find(function (t) { return t.id === 'Balcão'; }) || { id: 'Balcão', cliente: '', itens: [] };
         var extras = tables.filter(function (t) { return !/^Mesa \d+$/i.test(t.id) && t.id !== 'Balcão'; });
         var novas = [];
         for (var i = 0; i < qtd; i++) {
           var id = 'Mesa ' + (i + 1);
-          novas.push(tables.find(function (t) { return t.id === id; }) || { id: id, cliente: '', obs: '', itens: [] });
+          novas.push(tables.find(function (t) { return t.id === id; }) || { id: id, cliente: '', itens: [] });
         }
         tables = novas.concat(extras, [balcao]);
         mesaAtualId = tables[0].id;
@@ -797,7 +862,7 @@
         if (!p || !m) return;
         var found = m.itens.find(function (c) { return c.id === id; });
         if (found) found.qtd++;
-        else m.itens.push({ id: p.id, nome: p.nome, obs: p.obs, preco: p.preco, dest: p.dest, qtd: 1 });
+        else m.itens.push({ id: p.id, nome: p.nome, obs: p.obs, preco: p.preco, dest: p.dest, qtd: 1, qtdEnviada: 0, obsItem: '' });
         syncTablesNow();
       });
 
@@ -811,7 +876,19 @@
         if (idx === -1) return;
         m.itens[idx].qtd += d;
         if (m.itens[idx].qtd <= 0) m.itens.splice(idx, 1);
+        else if (m.itens[idx].qtdEnviada > m.itens[idx].qtd) m.itens[idx].qtdEnviada = m.itens[idx].qtd;
         syncTablesNow();
+      });
+
+      document.getElementById('cart-body').addEventListener('input', function (e) {
+        if (!e.target.dataset || !e.target.dataset.obsId) return;
+        var id = Number(e.target.dataset.obsId);
+        var m = getMesaAtual();
+        var item = m.itens.find(function (c) { return c.id === id; });
+        if (item) {
+          item.obsItem = e.target.value;
+          saveLocal();
+        }
       });
 
       document.getElementById('cliente-input').addEventListener('change', function (e) {
@@ -819,14 +896,9 @@
         syncTablesNow();
       });
 
-      document.getElementById('pedido-obs-input').addEventListener('change', function (e) {
-        getMesaAtual().obs = e.target.value.trim();
-        saveLocal();
-      });
-
       document.getElementById('limpar-mesa-btn').addEventListener('click', function () {
         var m = getMesaAtual();
-        m.itens = []; m.cliente = ''; m.obs = '';
+        m.itens = []; m.cliente = '';
         syncTablesNow();
       });
 
@@ -838,7 +910,6 @@
           mesa: m.id + (m.cliente ? ' - ' + m.cliente : ''),
           hora: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
           itens: m.itens,
-          obs: document.getElementById('pedido-obs-input').value.trim(),
           pagamento: document.getElementById('pagamento-select').value,
           total: m.itens.reduce(function (a, c) { return a + c.preco * c.qtd; }, 0)
         });
@@ -847,35 +918,48 @@
       document.getElementById('enviar-pedido-btn').addEventListener('click', function () {
         var m = getMesaAtual();
         if (!m.itens.length) return alert('Adicione itens na mesa.');
-        var obs = document.getElementById('pedido-obs-input').value.trim();
-        m.obs = obs;
+
+        var pendentes = [];
+        m.itens.forEach(function (c) {
+          var enviadas = Number(c.qtdEnviada || 0);
+          var diff = c.qtd - enviadas;
+          if (diff > 0) {
+            pendentes.push({ id: c.id, nome: c.nome, preco: c.preco, dest: c.dest, qtd: diff, obsItem: (c.obsItem || '').trim() });
+          }
+        });
+
+        if (!pendentes.length) return alert('Todos os itens desta mesa já foram enviados!');
+
         var hora = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
         var label = m.id + (m.cliente ? ' (' + m.cliente + ')' : '');
         var newOrders = [];
-        var coz = m.itens.filter(function (c) { return c.dest === 'cozinha'; });
-        var bar = m.itens.filter(function (c) { return c.dest === 'bar'; });
-        if (coz.length) newOrders.push({ id: Date.now() + '-c', dest: 'cozinha', mesa: label, hora: hora, itens: coz, obs: obs, pronto: false });
-        if (bar.length) newOrders.push({ id: Date.now() + '-b', dest: 'bar', mesa: label, hora: hora, itens: bar, obs: obs, pronto: false });
+        var coz = pendentes.filter(function (c) { return c.dest === 'cozinha'; });
+        var bar = pendentes.filter(function (c) { return c.dest === 'bar'; });
+        if (coz.length) newOrders.push({ id: Date.now() + '-c', dest: 'cozinha', mesa: label, hora: hora, itens: coz, pronto: false });
+        if (bar.length) newOrders.push({ id: Date.now() + '-b', dest: 'bar', mesa: label, hora: hora, itens: bar, pronto: false });
+
+        m.itens.forEach(function (c) { c.qtdEnviada = c.qtd; });
+
         orders = orders.concat(newOrders);
         saveLocal();
         pushToCloud({ action: 'new_order', orders: newOrders, tables: tables });
-        renderKDS();
-        alert('Enviado para Cozinha/Bar! Mesa continua aberta.');
+        renderTudo();
+        alert('Apenas os itens novos foram enviados para Cozinha/Bar!');
       });
 
       document.getElementById('fechar-mesa-btn').addEventListener('click', function () {
         var m = getMesaAtual();
         if (!m.itens.length) return alert('Mesa já está livre.');
-        var obs = document.getElementById('pedido-obs-input').value.trim();
         var total = m.itens.reduce(function (a, c) { return a + c.preco * c.qtd; }, 0);
         var pagamento = document.getElementById('pagamento-select').value;
         var hora = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
         var data = new Date().toLocaleDateString('pt-BR');
         var label = m.id + (m.cliente ? ' (' + m.cliente + ')' : '');
-        var sale = { id: String(Date.now()), data: data, hora: hora, mesa: label, pagamento: pagamento, total: total };
+        var itensVendidos = m.itens.map(function (c) { return { id: c.id, nome: c.nome, qtd: c.qtd, preco: c.preco }; });
+        var sale = { id: String(Date.now()), data: data, hora: hora, mesa: label, pagamento: pagamento, total: total, itens: itensVendidos };
         sales.push(sale);
-        imprimirComanda({ titulo: 'FECHAMENTO', mesa: label, hora: hora, itens: m.itens, obs: obs, pagamento: pagamento, total: total });
-        m.itens = []; m.cliente = ''; m.obs = '';
+        imprimirComanda({ titulo: 'FECHAMENTO', mesa: label, hora: hora, itens: m.itens, pagamento: pagamento, total: total });
+        m.itens = []; m.cliente = '';
         saveLocal();
         pushToCloud({ action: 'close_table', sale: sale, tables: tables });
         renderTudo();
@@ -894,7 +978,7 @@
             pushToCloud({ action: 'toggle_pronto', id: o.id, pronto: o.pronto });
             renderKDS();
           } else if (btn.dataset.act === 'print') {
-            imprimirComanda({ titulo: 'SETOR: ' + o.dest.toUpperCase(), mesa: o.mesa, hora: o.hora, itens: o.itens, obs: o.obs || '' });
+            imprimirComanda({ titulo: 'SETOR: ' + o.dest.toUpperCase(), mesa: o.mesa, hora: o.hora, itens: o.itens });
           }
         });
       });
