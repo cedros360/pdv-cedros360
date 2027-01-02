@@ -8,8 +8,8 @@
   <style>
     :root {
       --bg: #071a14;
-      --panel: rgba(15, 61, 46, 0.9);
-      --panel-2: rgba(20, 77, 59, 0.94);
+      --panel: rgba(15, 61, 46, 0.92);
+      --panel-2: rgba(20, 77, 59, 0.95);
       --accent: #d4a359;
       --text: #f3f7f5;
       --muted: #b7cbc2;
@@ -26,7 +26,6 @@
       min-height: 100vh;
     }
 
-    /* Login */
     #login-screen {
       min-height: 100vh;
       display: flex;
@@ -50,6 +49,7 @@
     .login-card h1 { margin: 0 0 4px; color: var(--accent); font-size: 24px; }
     .login-card p { margin: 0 0 18px; color: var(--muted); font-size: 13px; }
     .pin-display {
+      color: var(--text);
       letter-spacing: 12px;
       font-size: 28px;
       background: var(--bg);
@@ -80,7 +80,6 @@
     .key.ok { background: var(--accent); color: var(--bg); font-size: 15px; }
     .login-err { color: #ff9b9b; font-size: 13px; min-height: 20px; margin-top: 10px; }
 
-    /* App */
     #app-screen { display: none; min-height: 100vh; flex-direction: column; }
     header {
       background: rgba(10, 38, 29, 0.94);
@@ -218,18 +217,18 @@
       <p>Mesas • Lanchonete & Bar</p>
       <div id="pin-display" class="pin-display" aria-live="polite"></div>
       <div class="keypad" id="keypad">
-        <button type="button" class="key" data-k="1">1</button>
-        <button type="button" class="key" data-k="2">2</button>
-        <button type="button" class="key" data-k="3">3</button>
-        <button type="button" class="key" data-k="4">4</button>
-        <button type="button" class="key" data-k="5">5</button>
-        <button type="button" class="key" data-k="6">6</button>
-        <button type="button" class="key" data-k="7">7</button>
-        <button type="button" class="key" data-k="8">8</button>
-        <button type="button" class="key" data-k="9">9</button>
-        <button type="button" class="key clear" id="pin-clear">Limpar</button>
-        <button type="button" class="key" data-k="0">0</button>
-        <button type="button" class="key ok" id="pin-ok">Entrar</button>
+        <button type="button" class="key" onclick="pdvAppendPin('1')">1</button>
+        <button type="button" class="key" onclick="pdvAppendPin('2')">2</button>
+        <button type="button" class="key" onclick="pdvAppendPin('3')">3</button>
+        <button type="button" class="key" onclick="pdvAppendPin('4')">4</button>
+        <button type="button" class="key" onclick="pdvAppendPin('5')">5</button>
+        <button type="button" class="key" onclick="pdvAppendPin('6')">6</button>
+        <button type="button" class="key" onclick="pdvAppendPin('7')">7</button>
+        <button type="button" class="key" onclick="pdvAppendPin('8')">8</button>
+        <button type="button" class="key" onclick="pdvAppendPin('9')">9</button>
+        <button type="button" class="key clear" onclick="pdvClearPin()">Limpar</button>
+        <button type="button" class="key" onclick="pdvAppendPin('0')">0</button>
+        <button type="button" class="key ok" onclick="pdvSubmitPin()">Entrar</button>
       </div>
       <div id="login-err" class="login-err"></div>
     </div>
@@ -303,7 +302,7 @@
               <textarea id="pedido-obs-input" placeholder="Ex: sem cebola, carne ao ponto, gelo e limão, pastel 2 carne e 1 frango..."></textarea>
             </div>
 
-            <div class="total-box"><span>Total da Mesa</span><span id="cart-total">R\$ 0,00</span></div>
+            <div class="total-box"><span>Total da Mesa</span><span id="cart-total">R$ 0,00</span></div>
             <div class="row">
               <button type="button" class="btn ok" style="flex:1" id="enviar-pedido-btn">Enviar p/ Setores</button>
               <button type="button" class="btn secondary" id="print-cart-btn">Imprimir</button>
@@ -342,12 +341,12 @@
         <div class="card">
           <h2>Balanço Financeiro</h2>
           <div class="stats-grid">
-            <div class="stat-card"><div class="stat-label">Faturamento Total</div><div class="stat-val" id="bal-total">R\$ 0,00</div></div>
+            <div class="stat-card"><div class="stat-label">Faturamento Total</div><div class="stat-val" id="bal-total">R$ 0,00</div></div>
             <div class="stat-card"><div class="stat-label">Qtd. de Vendas</div><div class="stat-val" id="bal-qtd">0</div></div>
-            <div class="stat-card"><div class="stat-label">Ticket Médio</div><div class="stat-val" id="bal-ticket">R\$ 0,00</div></div>
-            <div class="stat-card"><div class="stat-label">Pix</div><div class="stat-val" id="bal-pix">R\$ 0,00</div></div>
-            <div class="stat-card"><div class="stat-label">Dinheiro</div><div class="stat-val" id="bal-dinheiro">R\$ 0,00</div></div>
-            <div class="stat-card"><div class="stat-label">Cartão</div><div class="stat-val" id="bal-cartao">R\$ 0,00</div></div>
+            <div class="stat-card"><div class="stat-label">Ticket Médio</div><div class="stat-val" id="bal-ticket">R$ 0,00</div></div>
+            <div class="stat-card"><div class="stat-label">Pix</div><div class="stat-val" id="bal-pix">R$ 0,00</div></div>
+            <div class="stat-card"><div class="stat-label">Dinheiro</div><div class="stat-val" id="bal-dinheiro">R$ 0,00</div></div>
+            <div class="stat-card"><div class="stat-label">Cartão</div><div class="stat-val" id="bal-cartao">R$ 0,00</div></div>
           </div>
           <h2>Histórico de Vendas</h2>
           <table>
@@ -372,21 +371,70 @@
   <div id="print-area"></div>
 
   <script>
-    const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbxHS7UdhYO25CQJqcndBaeZkp4JT3dzy3T0u6dJE2bawMp2JytNMdp-lbWG48te6ve3/exec';
-    let API_URL = (function () {
-      try { return localStorage.getItem('cedros360_api_url') || DEFAULT_API_URL; }
-      catch (_) { return DEFAULT_API_URL; }
-    })();
+    var pdvPinBuffer = '';
+    var pdvRoles = { '3600': 'Admin', '1111': 'Garçom', '2222': 'Cozinha', '3333': 'Bar' };
 
-    const ROLES = { '3600': 'Admin', '1111': 'Garçom', '2222': 'Cozinha', '3333': 'Bar' };
-    const STORAGE = {
-      menu: 'cedros360_menu_v10',
-      tables: 'cedros360_tables_v10',
-      orders: 'cedros360_orders_v10',
-      sales: 'cedros360_sales_v10'
+    function pdvUpdatePinDisplay() {
+      var el = document.getElementById('pin-display');
+      if (el) el.textContent = '*'.repeat(pdvPinBuffer.length);
+    }
+
+    function pdvAppendPin(digit) {
+      if (pdvPinBuffer.length >= 6) return;
+      pdvPinBuffer += String(digit);
+      pdvUpdatePinDisplay();
+      var err = document.getElementById('login-err');
+      if (err) err.textContent = '';
+    }
+
+    function pdvClearPin() {
+      pdvPinBuffer = '';
+      pdvUpdatePinDisplay();
+      var err = document.getElementById('login-err');
+      if (err) err.textContent = '';
+    }
+
+    function pdvSubmitPin() {
+      var role = pdvRoles[pdvPinBuffer];
+      var err = document.getElementById('login-err');
+      if (!role) {
+        if (err) err.textContent = 'PIN inválido.';
+        pdvPinBuffer = '';
+        pdvUpdatePinDisplay();
+        return;
+      }
+      pdvPinBuffer = '';
+      pdvUpdatePinDisplay();
+      if (err) err.textContent = '';
+      var userLbl = document.getElementById('user-label');
+      if (userLbl) userLbl.textContent = role;
+      var apiInput = document.getElementById('api-url-input');
+      if (apiInput && typeof API_URL !== 'undefined') apiInput.value = API_URL;
+      document.getElementById('login-screen').style.display = 'none';
+      document.getElementById('app-screen').style.display = 'flex';
+      if (typeof trocarAba === 'function') {
+        trocarAba(role === 'Cozinha' ? 'cozinha' : role === 'Bar' ? 'bar' : 'mesas');
+      }
+      if (typeof renderTudo === 'function') renderTudo();
+      if (typeof pullFromCloud === 'function') {
+        pullFromCloud();
+        if (window.pdvSyncTimer) clearInterval(window.pdvSyncTimer);
+        window.pdvSyncTimer = setInterval(pullFromCloud, 6000);
+      }
+    }
+
+    var DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbxHS7UdhYO25CQJqcndBaeZkp4JT3dzy3T0u6dJE2bawMp2JytNMdp-lbWG48te6ve3/exec';
+    var API_URL = DEFAULT_API_URL;
+    try { API_URL = localStorage.getItem('cedros360_api_url') || DEFAULT_API_URL; } catch (_) {}
+
+    var STORAGE = {
+      menu: 'cedros360_menu_v11',
+      tables: 'cedros360_tables_v11',
+      orders: 'cedros360_orders_v11',
+      sales: 'cedros360_sales_v11'
     };
 
-    const DEFAULT_MENU = [
+    var DEFAULT_MENU = [
       { id: 1, nome: 'Filé duplo na grelha', obs: 'Fritas, salada, farofa', preco: 68, dest: 'cozinha' },
       { id: 2, nome: 'Alcatra 500g', obs: 'Porção', preco: 59, dest: 'cozinha' },
       { id: 3, nome: 'Isca de peixe', obs: 'Porção', preco: 58, dest: 'cozinha' },
@@ -398,33 +446,33 @@
       { id: 9, nome: 'Caldo de cana', obs: 'Copo', preco: 9, dest: 'bar' }
     ];
 
-    function makeDefaultTables(qtd = 12) {
-      const list = Array.from({ length: qtd }, (_, i) => ({ id: 'Mesa ' + (i + 1), cliente: '', obs: '', itens: [] }));
+    function makeDefaultTables(qtd) {
+      var n = qtd || 12;
+      var list = [];
+      for (var i = 0; i < n; i++) list.push({ id: 'Mesa ' + (i + 1), cliente: '', obs: '', itens: [] });
       list.push({ id: 'Balcão', cliente: '', obs: '', itens: [] });
       return list;
     }
 
     function safeRead(key, fallback) {
       try {
-        const raw = localStorage.getItem(key);
+        var raw = localStorage.getItem(key);
         return raw ? JSON.parse(raw) : fallback;
       } catch (_) {
         return fallback;
       }
     }
 
-    let pinBuffer = '';
-    let currentRole = null;
-    let filtroSetor = 'todos';
-    let mesaAtualId = 'Mesa 1';
-    let syncTimer = null;
+    var filtroSetor = 'todos';
+    var mesaAtualId = 'Mesa 1';
+    var menu = safeRead(STORAGE.menu, DEFAULT_MENU);
+    var tables = safeRead(STORAGE.tables, makeDefaultTables(12));
+    var orders = safeRead(STORAGE.orders, []);
+    var sales = safeRead(STORAGE.sales, []);
 
-    let menu = safeRead(STORAGE.menu, DEFAULT_MENU);
-    let tables = safeRead(STORAGE.tables, makeDefaultTables(12));
-    let orders = safeRead(STORAGE.orders, []);
-    let sales = safeRead(STORAGE.sales, []);
-
-    const brl = v => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    function brl(v) {
+      return Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
 
     function saveLocal() {
       try {
@@ -436,98 +484,50 @@
     }
 
     function setSyncStatus(online, text) {
-      const dot = document.getElementById('sync-dot');
-      const lbl = document.getElementById('sync-label');
+      var dot = document.getElementById('sync-dot');
+      var lbl = document.getElementById('sync-label');
       if (dot) dot.classList.toggle('online', Boolean(online));
       if (lbl) lbl.textContent = text;
     }
 
-    async function pullFromCloud() {
-      if (!API_URL) return setSyncStatus(false, 'Local');
-      try {
-        const res = await fetch(API_URL, { cache: 'no-store' });
-        const data = await res.json();
-        if (data && data.ok) {
-          if (Array.isArray(data.menu) && data.menu.length) menu = data.menu;
-          if (Array.isArray(data.tables) && data.tables.length) tables = data.tables;
-          orders = Array.isArray(data.orders) ? data.orders : [];
-          sales = Array.isArray(data.sales) ? data.sales : [];
-          saveLocal();
-          renderTudo();
-          setSyncStatus(true, 'Sincronizado');
-        }
-      } catch (_) {
-        setSyncStatus(false, 'Offline');
-      }
+    function pullFromCloud() {
+      if (!API_URL) { setSyncStatus(false, 'Local'); return; }
+      fetch(API_URL, { cache: 'no-store' })
+        .then(function (res) { return res.json(); })
+        .then(function (data) {
+          if (data && data.ok) {
+            if (Array.isArray(data.menu) && data.menu.length) menu = data.menu;
+            if (Array.isArray(data.tables) && data.tables.length) tables = data.tables;
+            orders = Array.isArray(data.orders) ? data.orders : [];
+            sales = Array.isArray(data.sales) ? data.sales : [];
+            saveLocal();
+            renderTudo();
+            setSyncStatus(true, 'Sincronizado');
+          }
+        })
+        .catch(function () { setSyncStatus(false, 'Offline'); });
     }
 
-    async function pushToCloud(payload) {
+    function pushToCloud(payload) {
       if (!API_URL) return;
-      try {
-        await fetch(API_URL, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
-        setTimeout(pullFromCloud, 800);
-      } catch (_) {
-        setSyncStatus(false, 'Erro sync');
-      }
-    }
-
-    function updatePinDisplay() {
-      const el = document.getElementById('pin-display');
-      if (el) el.textContent = '•'.repeat(pinBuffer.length);
-    }
-
-    function appendPin(digit) {
-      if (pinBuffer.length >= 6) return;
-      pinBuffer += String(digit);
-      updatePinDisplay();
-      const err = document.getElementById('login-err');
-      if (err) err.textContent = '';
-    }
-
-    function clearPin() {
-      pinBuffer = '';
-      updatePinDisplay();
-      const err = document.getElementById('login-err');
-      if (err) err.textContent = '';
-    }
-
-    function submitPin() {
-      const role = ROLES[pinBuffer];
-      if (!role) {
-        const err = document.getElementById('login-err');
-        if (err) err.textContent = 'PIN inválido.';
-        pinBuffer = '';
-        updatePinDisplay();
-        return;
-      }
-      currentRole = role;
-      pinBuffer = '';
-      updatePinDisplay();
-      const err = document.getElementById('login-err');
-      if (err) err.textContent = '';
-      document.getElementById('user-label').textContent = role;
-      document.getElementById('api-url-input').value = API_URL;
-      document.getElementById('login-screen').style.display = 'none';
-      document.getElementById('app-screen').style.display = 'flex';
-      trocarAba(role === 'Cozinha' ? 'cozinha' : role === 'Bar' ? 'bar' : 'mesas');
-      renderTudo();
-      pullFromCloud();
-      if (syncTimer) clearInterval(syncTimer);
-      syncTimer = setInterval(pullFromCloud, 6000);
+      fetch(API_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      })
+        .then(function () { setTimeout(pullFromCloud, 800); })
+        .catch(function () { setSyncStatus(false, 'Erro sync'); });
     }
 
     function trocarAba(tab) {
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
-      document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + tab));
+      document.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.toggle('active', b.dataset.tab === tab); });
+      document.querySelectorAll('.view').forEach(function (v) { v.classList.toggle('active', v.id === 'view-' + tab); });
     }
 
     function getMesaAtual() {
-      return tables.find(t => t.id === mesaAtualId) || tables[0];
+      for (var i = 0; i < tables.length; i++) if (tables[i].id === mesaAtualId) return tables[i];
+      return tables[0];
     }
 
     function abrirMesa(id) {
@@ -540,21 +540,23 @@
 
     function syncTablesNow() {
       saveLocal();
-      pushToCloud({ action: 'save_tables', tables });
+      pushToCloud({ action: 'save_tables', tables: tables });
       renderMesas();
       renderMesaAtual();
     }
 
     function renderMesas() {
-      const grid = document.getElementById('tables-grid');
+      var grid = document.getElementById('tables-grid');
       if (!grid) return;
-      document.getElementById('qtd-mesas-input').value = tables.filter(t => /^Mesa \d+$/i.test(t.id)).length;
-      document.getElementById('renomear-mesa-nome').value = getMesaAtual()?.id || '';
-      grid.innerHTML = tables.map(t => {
-        const total = (t.itens || []).reduce((a, c) => a + c.preco * c.qtd, 0);
-        const aberta = total > 0 || (t.cliente && t.cliente.trim() !== '');
-        const safeId = String(t.id).replace(/"/g, '&quot;');
-        const qtdItens = (t.itens || []).reduce((a, c) => a + c.qtd, 0);
+      var numMesas = tables.filter(function (t) { return /^Mesa \d+$/i.test(t.id); }).length;
+      document.getElementById('qtd-mesas-input').value = numMesas;
+      document.getElementById('renomear-mesa-nome').value = (getMesaAtual() && getMesaAtual().id) || '';
+      grid.innerHTML = tables.map(function (t) {
+        var itens = t.itens || [];
+        var total = itens.reduce(function (a, c) { return a + c.preco * c.qtd; }, 0);
+        var qtdItens = itens.reduce(function (a, c) { return a + c.qtd; }, 0);
+        var aberta = total > 0 || (t.cliente && t.cliente.trim() !== '');
+        var safeId = String(t.id).replace(/"/g, '&quot;');
         return (
           '<button type="button" class="mesa-card ' + (aberta ? 'aberta ' : '') + (t.id === mesaAtualId ? 'selecionada' : '') + '" data-mesa="' + safeId + '">' +
             '<div class="mesa-top"><span>' + t.id + '</span><span class="mesa-status">' + (aberta ? 'Aberta' : 'Livre') + '</span></div>' +
@@ -566,29 +568,31 @@
     }
 
     function renderProdutos() {
-      const listEl = document.getElementById('products-list');
+      var listEl = document.getElementById('products-list');
       if (!listEl) return;
-      const items = filtroSetor === 'todos' ? menu : menu.filter(m => m.dest === filtroSetor);
-      listEl.innerHTML = items.map(i => (
-        '<button type="button" class="prod" data-id="' + i.id + '">' +
-          '<div class="dest">' + i.dest + '</div>' +
-          '<div class="nome">' + i.nome + '</div>' +
-          (i.obs ? '<div class="obs">' + i.obs + '</div>' : '') +
-          '<div class="preco">' + brl(i.preco) + '</div>' +
-        '</button>'
-      )).join('');
+      var items = filtroSetor === 'todos' ? menu : menu.filter(function (m) { return m.dest === filtroSetor; });
+      listEl.innerHTML = items.map(function (i) {
+        return (
+          '<button type="button" class="prod" data-id="' + i.id + '">' +
+            '<div class="dest">' + i.dest + '</div>' +
+            '<div class="nome">' + i.nome + '</div>' +
+            (i.obs ? '<div class="obs">' + i.obs + '</div>' : '') +
+            '<div class="preco">' + brl(i.preco) + '</div>' +
+          '</button>'
+        );
+      }).join('');
     }
 
     function renderMesaAtual() {
-      const m = getMesaAtual();
+      var m = getMesaAtual();
       if (!m) return;
       document.getElementById('mesa-ativa-titulo').textContent = m.id;
       document.getElementById('cliente-input').value = m.cliente || '';
       document.getElementById('pedido-obs-input').value = m.obs || '';
-      const body = document.getElementById('cart-body');
-      let total = 0;
-      body.innerHTML = (m.itens || []).map(c => {
-        const sub = c.preco * c.qtd;
+      var body = document.getElementById('cart-body');
+      var total = 0;
+      body.innerHTML = (m.itens || []).map(function (c) {
+        var sub = c.preco * c.qtd;
         total += sub;
         return (
           '<tr>' +
@@ -606,27 +610,353 @@
       document.getElementById('cart-total').textContent = brl(total);
     }
 
-    function imprimirComanda({ titulo, mesa, hora, itens, obs, pagamento, total }) {
-      const area = document.getElementById('print-area');
+    function imprimirComanda(opts) {
+      var area = document.getElementById('print-area');
       area.innerHTML =
         '<h3>CEDROS 360°</h3>' +
-        '<div style="text-align:center;font-size:11px">' + titulo + '</div><hr/>' +
-        '<div class="line"><span>Mesa:</span><strong>' + mesa + '</strong></div>' +
-        '<div class="line"><span>Hora:</span><span>' + hora + '</span></div>' +
-        (pagamento ? '<div class="line"><span>Pagamento:</span><span>' + pagamento + '</span></div>' : '') + '<hr/>' +
-        itens.map(i => '<div class="line"><span>' + i.qtd + 'x ' + i.nome + '</span><span>' + (i.preco ? brl(i.preco * i.qtd) : '') + '</span></div>').join('') +
-        (obs ? '<hr/><div><strong>OBS:</strong> ' + obs + '</div>' : '') +
-        (total != null ? '<hr/><div class="line"><strong>TOTAL</strong><strong>' + brl(total) + '</strong></div>' : '') + '<hr/>';
+        '<div style="text-align:center;font-size:11px">' + opts.titulo + '</div><hr/>' +
+        '<div class="line"><span>Mesa:</span><strong>' + opts.mesa + '</strong></div>' +
+        '<div class="line"><span>Hora:</span><span>' + opts.hora + '</span></div>' +
+        (opts.pagamento ? '<div class="line"><span>Pagamento:</span><span>' + opts.pagamento + '</span></div>' : '') + '<hr/>' +
+        opts.itens.map(function (i) {
+          return '<div class="line"><span>' + i.qtd + 'x ' + i.nome + '</span><span>' + (i.preco ? brl(i.preco * i.qtd) : '') + '</span></div>';
+        }).join('') +
+        (opts.obs ? '<hr/><div><strong>OBS:</strong> ' + opts.obs + '</div>' : '') +
+        (opts.total != null ? '<hr/><div class="line"><strong>TOTAL</strong><strong>' + brl(opts.total) + '</strong></div>' : '') + '<hr/>';
       window.print();
     }
 
     function renderKDS() {
-      ['cozinha', 'bar'].forEach(setor => {
-        const el = document.getElementById('kds-' + setor);
+      ['cozinha', 'bar'].forEach(function (setor) {
+        var el = document.getElementById('kds-' + setor);
         if (!el) return;
-        const list = orders.filter(o => o.dest === setor);
-        el.innerHTML = list.length ? list.map(o => (
-          '<div class="comanda ' + (o.pronto ? 'pronto' : '') + '">' +
-            '<div style="display:flex;justify-content:space-between;margin-bottom:8px"><strong>' + o.mesa + '</strong><span class="badge">' + o.hora + '</span></div>' +
-            '<ul style="margin:0 0 10px;padding-left:18px;font-size:13px">' + o.itens.map(i => '<li>' + i.qtd + 'x ' + i.nome + '</li>').join('') + '</ul>' +
-            (o.obs ? '<div class="kds-obs"><strong>Obs:</strong> ' + o
+        var list = orders.filter(function (o) { return o.dest === setor; });
+        el.innerHTML = list.length ? list.map(function (o) {
+          return (
+            '<div class="comanda ' + (o.pronto ? 'pronto' : '') + '">' +
+              '<div style="display:flex;justify-content:space-between;margin-bottom:8px"><strong>' + o.mesa + '</strong><span class="badge">' + o.hora + '</span></div>' +
+              '<ul style="margin:0 0 10px;padding-left:18px;font-size:13px">' + o.itens.map(function (i) { return '<li>' + i.qtd + 'x ' + i.nome + '</li>'; }).join('') + '</ul>' +
+              (o.obs ? '<div class="kds-obs"><strong>Obs:</strong> ' + o.obs + '</div>' : '') +
+              '<div class="row" style="margin:0">' +
+                '<button type="button" class="btn ' + (o.pronto ? 'secondary' : 'ok') + '" style="flex:1" data-act="pronto" data-id="' + o.id + '">' + (o.pronto ? 'Pronto' : 'Concluir') + '</button>' +
+                '<button type="button" class="btn secondary" data-act="print" data-id="' + o.id + '">Imprimir</button>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('') : '<p style="color:var(--muted)">Sem pedidos.</p>';
+      });
+    }
+
+    function resetMenuForm() {
+      document.getElementById('edit-id').value = '';
+      document.getElementById('new-nome').value = '';
+      document.getElementById('new-obs').value = '';
+      document.getElementById('new-preco').value = '';
+      document.getElementById('menu-form-title').textContent = 'Adicionar / Editar Item do Cardápio';
+      document.getElementById('cancel-edit-btn').style.display = 'none';
+    }
+
+    function renderMenuTable() {
+      var body = document.getElementById('menu-table-body');
+      if (!body) return;
+      body.innerHTML = menu.map(function (m) {
+        return (
+          '<tr>' +
+            '<td>' + m.nome + '</td>' +
+            '<td>' + (m.obs || '-') + '</td>' +
+            '<td>' + m.dest + '</td>' +
+            '<td>' + brl(m.preco) + '</td>' +
+            '<td>' +
+              '<button type="button" class="btn secondary" data-act="edit" data-id="' + m.id + '">Editar</button> ' +
+              '<button type="button" class="btn danger" data-act="del" data-id="' + m.id + '">Excluir</button>' +
+            '</td>' +
+          '</tr>'
+        );
+      }).join('');
+    }
+
+    function renderBalanco() {
+      var total = sales.reduce(function (a, s) { return a + Number(s.total || 0); }, 0);
+      var qtd = sales.length;
+      var ticket = qtd ? total / qtd : 0;
+      var pix = sales.filter(function (s) { return s.pagamento === 'Pix'; }).reduce(function (a, s) { return a + Number(s.total || 0); }, 0);
+      var din = sales.filter(function (s) { return s.pagamento === 'Dinheiro'; }).reduce(function (a, s) { return a + Number(s.total || 0); }, 0);
+      var car = sales.filter(function (s) { return s.pagamento === 'Cartão'; }).reduce(function (a, s) { return a + Number(s.total || 0); }, 0);
+
+      document.getElementById('bal-total').textContent = brl(total);
+      document.getElementById('bal-qtd').textContent = String(qtd);
+      document.getElementById('bal-ticket').textContent = brl(ticket);
+      document.getElementById('bal-pix').textContent = brl(pix);
+      document.getElementById('bal-dinheiro').textContent = brl(din);
+      document.getElementById('bal-cartao').textContent = brl(car);
+
+      document.getElementById('sales-body').innerHTML = sales.slice().reverse().map(function (s) {
+        return '<tr><td>' + (s.data || '-') + '</td><td>' + s.hora + '</td><td>' + s.mesa + '</td><td>' + s.pagamento + '</td><td>' + brl(s.total) + '</td></tr>';
+      }).join('');
+    }
+
+    function renderTudo() {
+      renderMesas();
+      renderMesaAtual();
+      renderProdutos();
+      renderKDS();
+      renderMenuTable();
+      renderBalanco();
+    }
+
+    document.addEventListener('keydown', function (e) {
+      var login = document.getElementById('login-screen');
+      if (!login || login.style.display === 'none') return;
+      if (/^[0-9]$/.test(e.key)) pdvAppendPin(e.key);
+      else if (e.key === 'Backspace') {
+        pdvPinBuffer = pdvPinBuffer.slice(0, -1);
+        pdvUpdatePinDisplay();
+      } else if (e.key === 'Enter') {
+        pdvSubmitPin();
+      }
+    });
+
+    function pdvInitAppEvents() {
+      document.getElementById('logout-btn').addEventListener('click', function () {
+        if (window.pdvSyncTimer) clearInterval(window.pdvSyncTimer);
+        document.getElementById('app-screen').style.display = 'none';
+        document.getElementById('login-screen').style.display = 'flex';
+        pdvClearPin();
+      });
+
+      document.querySelectorAll('.tab-btn').forEach(function (b) {
+        b.addEventListener('click', function () { trocarAba(b.dataset.tab); });
+      });
+
+      document.getElementById('save-api-btn').addEventListener('click', function () {
+        API_URL = document.getElementById('api-url-input').value.trim();
+        try { localStorage.setItem('cedros360_api_url', API_URL); } catch (_) {}
+        pullFromCloud();
+        alert(API_URL ? 'URL salvo!' : 'Modo local ativado.');
+      });
+
+      document.getElementById('add-mesa-btn').addEventListener('click', function () {
+        var nome = document.getElementById('nova-mesa-nome').value.trim();
+        if (!nome) return alert('Digite o nome da mesa.');
+        if (tables.some(function (t) { return t.id.toLowerCase() === nome.toLowerCase(); })) return alert('Já existe uma mesa com esse nome.');
+        tables.push({ id: nome, cliente: '', obs: '', itens: [] });
+        mesaAtualId = nome;
+        document.getElementById('nova-mesa-nome').value = '';
+        syncTablesNow();
+      });
+
+      document.getElementById('rename-mesa-btn').addEventListener('click', function () {
+        var novo = document.getElementById('renomear-mesa-nome').value.trim();
+        var m = getMesaAtual();
+        if (!m || !novo) return alert('Digite o novo nome.');
+        if (tables.some(function (t) { return t.id !== m.id && t.id.toLowerCase() === novo.toLowerCase(); })) return alert('Nome já em uso.');
+        m.id = novo;
+        mesaAtualId = novo;
+        syncTablesNow();
+      });
+
+      document.getElementById('set-qtd-mesas-btn').addEventListener('click', function () {
+        var qtd = parseInt(document.getElementById('qtd-mesas-input').value, 10);
+        if (isNaN(qtd) || qtd < 1 || qtd > 60) return alert('Informe um número entre 1 e 60.');
+        var balcao = tables.find(function (t) { return t.id === 'Balcão'; }) || { id: 'Balcão', cliente: '', obs: '', itens: [] };
+        var extras = tables.filter(function (t) { return !/^Mesa \d+$/i.test(t.id) && t.id !== 'Balcão'; });
+        var novas = [];
+        for (var i = 0; i < qtd; i++) {
+          var id = 'Mesa ' + (i + 1);
+          novas.push(tables.find(function (t) { return t.id === id; }) || { id: id, cliente: '', obs: '', itens: [] });
+        }
+        tables = novas.concat(extras, [balcao]);
+        mesaAtualId = tables[0].id;
+        syncTablesNow();
+      });
+
+      document.getElementById('del-mesa-btn').addEventListener('click', function () {
+        var m = getMesaAtual();
+        if (!m || tables.length <= 1) return alert('Mantenha ao menos uma mesa.');
+        if ((m.itens && m.itens.length) || m.cliente) return alert('Feche ou limpe a mesa antes de excluir.');
+        tables = tables.filter(function (t) { return t.id !== m.id; });
+        mesaAtualId = tables[0].id;
+        syncTablesNow();
+      });
+
+      document.getElementById('tables-grid').addEventListener('click', function (e) {
+        var card = e.target.closest('.mesa-card');
+        if (card && card.dataset.mesa) abrirMesa(card.dataset.mesa);
+      });
+
+      document.querySelectorAll('.filtro-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () { filtroSetor = btn.dataset.f; renderProdutos(); });
+      });
+
+      document.getElementById('products-list').addEventListener('click', function (e) {
+        var card = e.target.closest('.prod');
+        if (!card) return;
+        var id = Number(card.dataset.id);
+        var p = menu.find(function (m) { return m.id === id; });
+        var m = getMesaAtual();
+        if (!p || !m) return;
+        var found = m.itens.find(function (c) { return c.id === id; });
+        if (found) found.qtd++;
+        else m.itens.push({ id: p.id, nome: p.nome, obs: p.obs, preco: p.preco, dest: p.dest, qtd: 1 });
+        syncTablesNow();
+      });
+
+      document.getElementById('cart-body').addEventListener('click', function (e) {
+        var btn = e.target.closest('button[data-delta]');
+        if (!btn) return;
+        var id = Number(btn.dataset.id);
+        var d = Number(btn.dataset.delta);
+        var m = getMesaAtual();
+        var idx = m.itens.findIndex(function (c) { return c.id === id; });
+        if (idx === -1) return;
+        m.itens[idx].qtd += d;
+        if (m.itens[idx].qtd <= 0) m.itens.splice(idx, 1);
+        syncTablesNow();
+      });
+
+      document.getElementById('cliente-input').addEventListener('change', function (e) {
+        getMesaAtual().cliente = e.target.value.trim();
+        syncTablesNow();
+      });
+
+      document.getElementById('pedido-obs-input').addEventListener('change', function (e) {
+        getMesaAtual().obs = e.target.value.trim();
+        saveLocal();
+      });
+
+      document.getElementById('limpar-mesa-btn').addEventListener('click', function () {
+        var m = getMesaAtual();
+        m.itens = []; m.cliente = ''; m.obs = '';
+        syncTablesNow();
+      });
+
+      document.getElementById('print-cart-btn').addEventListener('click', function () {
+        var m = getMesaAtual();
+        if (!m.itens.length) return alert('Mesa sem itens.');
+        imprimirComanda({
+          titulo: 'PRÉ-CONTA',
+          mesa: m.id + (m.cliente ? ' - ' + m.cliente : ''),
+          hora: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
+          itens: m.itens,
+          obs: document.getElementById('pedido-obs-input').value.trim(),
+          pagamento: document.getElementById('pagamento-select').value,
+          total: m.itens.reduce(function (a, c) { return a + c.preco * c.qtd; }, 0)
+        });
+      });
+
+      document.getElementById('enviar-pedido-btn').addEventListener('click', function () {
+        var m = getMesaAtual();
+        if (!m.itens.length) return alert('Adicione itens na mesa.');
+        var obs = document.getElementById('pedido-obs-input').value.trim();
+        m.obs = obs;
+        var hora = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+        var label = m.id + (m.cliente ? ' (' + m.cliente + ')' : '');
+        var newOrders = [];
+        var coz = m.itens.filter(function (c) { return c.dest === 'cozinha'; });
+        var bar = m.itens.filter(function (c) { return c.dest === 'bar'; });
+        if (coz.length) newOrders.push({ id: Date.now() + '-c', dest: 'cozinha', mesa: label, hora: hora, itens: coz, obs: obs, pronto: false });
+        if (bar.length) newOrders.push({ id: Date.now() + '-b', dest: 'bar', mesa: label, hora: hora, itens: bar, obs: obs, pronto: false });
+        orders = orders.concat(newOrders);
+        saveLocal();
+        pushToCloud({ action: 'new_order', orders: newOrders, tables: tables });
+        renderKDS();
+        alert('Enviado para Cozinha/Bar! Mesa continua aberta.');
+      });
+
+      document.getElementById('fechar-mesa-btn').addEventListener('click', function () {
+        var m = getMesaAtual();
+        if (!m.itens.length) return alert('Mesa já está livre.');
+        var obs = document.getElementById('pedido-obs-input').value.trim();
+        var total = m.itens.reduce(function (a, c) { return a + c.preco * c.qtd; }, 0);
+        var pagamento = document.getElementById('pagamento-select').value;
+        var hora = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+        var data = new Date().toLocaleDateString('pt-BR');
+        var label = m.id + (m.cliente ? ' (' + m.cliente + ')' : '');
+        var sale = { id: String(Date.now()), data: data, hora: hora, mesa: label, pagamento: pagamento, total: total };
+        sales.push(sale);
+        imprimirComanda({ titulo: 'FECHAMENTO', mesa: label, hora: hora, itens: m.itens, obs: obs, pagamento: pagamento, total: total });
+        m.itens = []; m.cliente = ''; m.obs = '';
+        saveLocal();
+        pushToCloud({ action: 'close_table', sale: sale, tables: tables });
+        renderTudo();
+        trocarAba('mesas');
+      });
+
+      ['cozinha', 'bar'].forEach(function (setor) {
+        document.getElementById('kds-' + setor).addEventListener('click', function (e) {
+          var btn = e.target.closest('button[data-act]');
+          if (!btn) return;
+          var o = orders.find(function (x) { return String(x.id) === String(btn.dataset.id); });
+          if (!o) return;
+          if (btn.dataset.act === 'pronto') {
+            o.pronto = !o.pronto;
+            saveLocal();
+            pushToCloud({ action: 'toggle_pronto', id: o.id, pronto: o.pronto });
+            renderKDS();
+          } else if (btn.dataset.act === 'print') {
+            imprimirComanda({ titulo: 'SETOR: ' + o.dest.toUpperCase(), mesa: o.mesa, hora: o.hora, itens: o.itens, obs: o.obs || '' });
+          }
+        });
+      });
+
+      document.getElementById('menu-table-body').addEventListener('click', function (e) {
+        var btn = e.target.closest('button[data-act]');
+        if (!btn) return;
+        var id = Number(btn.dataset.id);
+        if (btn.dataset.act === 'edit') {
+          var m = menu.find(function (x) { return x.id === id; });
+          if (!m) return;
+          document.getElementById('edit-id').value = m.id;
+          document.getElementById('new-nome').value = m.nome;
+          document.getElementById('new-obs').value = m.obs || '';
+          document.getElementById('new-preco').value = m.preco;
+          document.getElementById('new-dest').value = m.dest;
+          document.getElementById('menu-form-title').textContent = 'Editando: ' + m.nome;
+          document.getElementById('cancel-edit-btn').style.display = 'inline-block';
+          trocarAba('cardapio');
+        } else if (btn.dataset.act === 'del') {
+          menu = menu.filter(function (m) { return m.id !== id; });
+          saveLocal();
+          pushToCloud({ action: 'del_menu', id: id });
+          renderTudo();
+        }
+      });
+
+      document.getElementById('cancel-edit-btn').addEventListener('click', resetMenuForm);
+
+      document.getElementById('save-prod-btn').addEventListener('click', function () {
+        var editId = Number(document.getElementById('edit-id').value || 0);
+        var nome = document.getElementById('new-nome').value.trim();
+        var obs = document.getElementById('new-obs').value.trim();
+        var preco = parseFloat(document.getElementById('new-preco').value);
+        var dest = document.getElementById('new-dest').value;
+        if (!nome || isNaN(preco) || preco <= 0) return alert('Preencha nome e preço válidos.');
+
+        if (editId) {
+          var idx = menu.findIndex(function (m) { return m.id === editId; });
+          if (idx !== -1) {
+            menu[idx] = { id: editId, nome: nome, obs: obs, preco: preco, dest: dest };
+            saveLocal();
+            pushToCloud({ action: 'edit_menu', item: menu[idx] });
+          }
+        } else {
+          var item = { id: Date.now(), nome: nome, obs: obs, preco: preco, dest: dest };
+          menu.push(item);
+          saveLocal();
+          pushToCloud({ action: 'add_menu', item: item });
+        }
+        resetMenuForm();
+        renderTudo();
+      });
+
+      renderTudo();
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', pdvInitAppEvents);
+    } else {
+      pdvInitAppEvents();
+    }
+  </script>
+</body>
+</html>
